@@ -32,13 +32,28 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-function mapAuthError(error: unknown): string {
+function mapAuthError(error: unknown, provider: 'email' | 'google' = 'email'): string {
   const code =
     typeof error === 'object' && error !== null && 'code' in error
       ? String((error as { code?: unknown }).code)
       : '';
+  const message =
+    typeof error === 'object' && error !== null && 'message' in error
+      ? String((error as { message?: unknown }).message)
+      : '';
+
+  if (code || message) {
+    console.error('[IDEN Auth]', provider, code || '(no-code)', message);
+  }
+
+  const currentHost =
+    typeof window !== 'undefined' && window.location.hostname
+      ? window.location.hostname
+      : 'this domain';
 
   switch (code) {
+    case 'auth/unauthorized-domain':
+      return `This domain (${currentHost}) is not authorized for Google Sign-In yet. Add "${currentHost}" under Firebase Console → Authentication → Settings → Authorized domains, then try again.`;
     case 'auth/invalid-credential':
     case 'auth/wrong-password':
     case 'auth/user-not-found':
@@ -50,17 +65,33 @@ function mapAuthError(error: unknown): string {
     case 'auth/too-many-requests':
       return 'Too many failed login attempts. Please wait a few minutes before trying again.';
     case 'auth/operation-not-allowed':
-      return 'Email & password sign-in is not yet enabled in Firebase Console. Use "Continue with Google" below or enable Email/Password under Authentication → Sign-in method.';
+      return provider === 'google'
+        ? 'Google Sign-In is not enabled in Firebase Console yet. Enable Google under Authentication → Sign-in method.'
+        : 'Email & password sign-in is not yet enabled in Firebase Console. Use "Continue with Google" below or enable Email/Password under Authentication → Sign-in method.';
+    case 'auth/configuration-not-found':
+      return 'Firebase Authentication is not configured for this project yet. Check Firebase Console → Authentication → Sign-in method.';
     case 'auth/popup-closed-by-user':
       return 'Sign-in window was closed before completing authentication.';
+    case 'auth/cancelled-popup-request':
+      return 'A previous sign-in popup was still open or cancelled. Please try clicking Continue with Google once more.';
     case 'auth/popup-blocked':
-      return 'Your browser blocked the sign-in popup. Please allow popups for this site and try again.';
+      return 'Your browser blocked the sign-in popup. Please allow popups for this site (or open the app in a new tab) and try again.';
+    case 'auth/web-storage-unsupported':
+    case 'auth/operation-not-supported-in-this-environment':
+      return 'Your browser blocked third-party storage/popups inside this preview frame. Open the app in its own browser tab and try signing in again.';
+    case 'auth/account-exists-with-different-credential':
+      return 'An account already exists with this email using a different sign-in method.';
     case 'auth/network-request-failed':
       return 'Network error while connecting to the authentication server. Please check your connection.';
+    case 'auth/internal-error':
+      return 'Google Sign-In encountered an internal error (often caused by blocked popups or cookies in an embedded preview). Try opening the app in a new tab and signing in again.';
     default:
-      return error instanceof Error
-        ? 'Unable to sign in right now. Please double-check your credentials and try again.'
-        : 'Authentication failed. Please try again.';
+      if (code) {
+        return `Unable to sign in (${code}). Please try again or open the app in a new browser tab.`;
+      }
+      return provider === 'google'
+        ? 'Unable to complete Google Sign-In right now. Please allow popups or try opening the app in a new tab.'
+        : 'Unable to sign in right now. Please double-check your credentials and try again.';
   }
 }
 
@@ -136,7 +167,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
       return { ok: true };
     } catch (error) {
-      const msg = mapAuthError(error);
+      const msg = mapAuthError(error, 'email');
       setAuthError(msg);
       return { ok: false, error: msg };
     } finally {
@@ -165,7 +196,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
       return { ok: true };
     } catch (error) {
-      const msg = mapAuthError(error);
+      const msg = mapAuthError(error, 'google');
       setAuthError(msg);
       return { ok: false, error: msg };
     } finally {
