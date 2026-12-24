@@ -36,7 +36,7 @@ import { optimizeUploadedImage, replaceMainGalleryImage } from '../utils/imageUp
 const IMAGE_CHOICES = [
   { label: 'Indoor Living (Fiddle & Pothos)', value: IMAGES.heroLiving },
   { label: 'Indoor Plants (Monstera & ZZ)', value: IMAGES.indoorPlants },
-  { label: 'Balcony Escape (Bengaluru)', value: IMAGES.balconyEscape },
+  { label: 'Balcony Escape', value: IMAGES.balconyEscape },
   { label: 'Pots & Planters Trio', value: IMAGES.potsPlanters },
   { label: 'Plant Care Essentials', value: IMAGES.plantCare },
 ];
@@ -297,7 +297,7 @@ export function AdminDashboardPage() {
       soil: gSoil.trim() || 'Well-draining aerated potting mix with cocopeat and perlite.',
       humidityAndClimate:
         existing?.humidityAndClimate ??
-        'Comfortable in typical Bengaluru indoor humidity; wipe foliage occasionally.',
+        'Comfortable in typical indoor humidity; wipe foliage occasionally.',
       bengaluruTip:
         gBengaluruTip.trim() ||
         'Adjust watering slightly slower during cool winter mornings and monsoon weeks.',
@@ -1009,14 +1009,14 @@ export function AdminDashboardPage() {
 
             <div>
               <label htmlFor="cms-g-tip" className="block text-xs font-semibold text-charcoal mb-1">
-                Bengaluru Climate Tip
+                Seasonal Climate Tip
               </label>
               <input
                 id="cms-g-tip"
                 type="text"
                 value={gBengaluruTip}
                 onChange={(e) => setGBengaluruTip(e.target.value)}
-                placeholder="Seasonal note for Bengaluru weather"
+                placeholder="Seasonal care note for warm and rainy months"
                 className="w-full px-3.5 py-2 rounded-xl bg-ivory border border-charcoal/15 text-sm text-charcoal"
               />
             </div>

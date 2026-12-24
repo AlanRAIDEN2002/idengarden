@@ -154,8 +154,8 @@ export function buildBalconyEnquiryMessage(
   selectedPackageLabel?: string
 ): string {
   if (intent === 'suitability') {
-    return `Hello IDEN Bengaluru, I am looking at the ${garden.name} (recommended for ${garden.balconySize}) and would like help checking if it suits my apartment balcony's sunlight and layout.`;
+    return `Hello IDEN, I am looking at the ${garden.name} (recommended for ${garden.balconySize}) and would like help checking if it suits my apartment balcony's sunlight and layout.`;
   }
   const pkgPart = selectedPackageLabel ? ` — ${selectedPackageLabel}` : '';
-  return `Hello IDEN Bengaluru, I would like to enquire about the ${garden.name}${pkgPart} (starting from ₹${garden.startingPrice.toLocaleString('en-IN')}).`;
+  return `Hello IDEN, I would like to enquire about the ${garden.name}${pkgPart} (starting from ₹${garden.startingPrice.toLocaleString('en-IN')}).`;
 }

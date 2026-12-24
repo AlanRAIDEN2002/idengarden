@@ -49,7 +49,7 @@ const DEFAULT_GROWING_MATERIALS: BalconyIncludedItem[] = [
   {
     name: 'IDEN Aerated Balcony Potting Mix',
     quantity: '25 kg',
-    description: 'Cocopeat, red garden soil, compost, and perlite proportioned for Bengaluru humidity.',
+    description: 'Cocopeat, red garden soil, compost, and perlite proportioned for urban humidity.',
   },
   {
     name: 'Expanded Clay Balls (LECA)',
@@ -528,7 +528,7 @@ export function BalconyGardenAdminSection() {
       about: {
         appearance:
           aboutAppearance.trim() ||
-          `${name.trim()} combines thoughtfully matched Bengaluru-hardy foliage with handcrafted planters for an inviting daily retreat.`,
+          `${name.trim()} combines thoughtfully matched hardy foliage with handcrafted planters for an inviting daily retreat.`,
         inspiration:
           aboutInspiration.trim() ||
           'Inspired by warm natural materials, calm architectural proportions, and effortless apartment living.',
@@ -537,10 +537,10 @@ export function BalconyGardenAdminSection() {
           'Layered heights frame the balcony perimeter while leaving a comfortable open walkway.',
         specialHighlight:
           aboutSpecial.trim() ||
-          'Every species is selected for Bengaluru balconies and paired with breathable planters and aerated soil.',
+          'Every species is selected for apartment balconies and paired with breathable planters and aerated soil.',
         suitableHomes:
           aboutHomes.trim() ||
-          'Ideal for modern Bengaluru apartments, working professionals, and families seeking a curated green escape.',
+          'Ideal for modern urban apartments, working professionals, and families seeking a curated green escape.',
       },
       plantAllocations: cleanAllocations,
       potsAndPlanters: potsAndPlanters.filter((i) => i.name.trim()),
@@ -557,7 +557,7 @@ export function BalconyGardenAdminSection() {
             ? parsedNotes
             : [
                 'Check the top 2 inches of soil before watering and empty excess water from saucers.',
-                'Reduce watering frequency during cool Bengaluru monsoon weeks.',
+                'Reduce watering frequency during cool monsoon weeks.',
               ],
         fertilizing: careFertilizing.trim(),
         pruning: carePruning.trim(),

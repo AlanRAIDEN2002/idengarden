@@ -13,8 +13,8 @@ const POLICY_COPY: Record<string, { title: string; paragraphs: string[] }> = {
   shipping: {
     title: 'Shipping and Delivery',
     paragraphs: [
-      'All live plants, ceramic planters, and balcony collections are transported upright via IDEN’s dedicated Bengaluru studio delivery vehicles to keep foliage and stoneware intact.',
-      'Once you confirm your order on WhatsApp, our coordinator shares an available morning or evening delivery window for your Bengaluru locality.',
+      'All live plants, ceramic planters, and balcony collections are transported upright via IDEN’s dedicated studio delivery vehicles to keep foliage and stoneware intact.',
+      'Once you confirm your order on WhatsApp, our coordinator shares an available morning or evening delivery window for your locality.',
       'For complete balcony garden setups, our styling team delivers pre-potted plants, positions planters according to your light assessment, and cleans the work area before handover.',
     ],
   },
@@ -28,7 +28,7 @@ const POLICY_COPY: Record<string, { title: string; paragraphs: string[] }> = {
   privacy: {
     title: 'Privacy Policy',
     paragraphs: [
-      'IDEN collects only the details you choose to share—such as your name, WhatsApp number, Bengaluru locality, and delivery address—solely to coordinate orders, balcony consultations, and plant-care support.',
+      'IDEN collects only the details you choose to share—such as your name, WhatsApp number, locality, and delivery address—solely to coordinate orders, balcony consultations, and plant-care support.',
       'We never sell, rent, or share customer phone numbers or apartment addresses with third-party marketers.',
     ],
   },

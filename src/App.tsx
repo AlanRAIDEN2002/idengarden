@@ -22,7 +22,7 @@ function AppShell() {
     if (pathname === '/') {
       document.title = 'IDEN — Bring Nature Closer.';
     } else if (pathname.startsWith('/shop')) {
-      document.title = 'Shop Botanical Catalogue | IDEN Bengaluru';
+      document.title = 'Shop Botanical Catalogue | IDEN';
     } else if (pathname.startsWith('/products/')) {
       const slug = pathname.replace('/products/', '').split('/')[0];
       const item = products.find((p) => p.slug === slug);
@@ -32,7 +32,7 @@ function AppShell() {
       const garden = balconyGardens.find((g) => g.slug === slug);
       document.title = garden ? `${garden.name} | IDEN Balcony Gardens` : 'Balcony Garden | IDEN';
     } else if (pathname.startsWith('/balcony-gardens')) {
-      document.title = 'Balcony Gardens Bengaluru | IDEN';
+      document.title = 'Balcony Gardens | IDEN';
     } else if (pathname.startsWith('/plant-journal/')) {
       const slug = pathname.replace('/plant-journal/', '').split('/')[0];
       const guide = guides.find((g) => g.slug === slug);
@@ -40,9 +40,9 @@ function AppShell() {
     } else if (pathname.startsWith('/plant-journal')) {
       document.title = 'Plant Journal & Care Encyclopedia | IDEN';
     } else if (pathname === '/about') {
-      document.title = 'About IDEN | Botanical Studio Bengaluru';
+      document.title = 'About IDEN | Botanical Studio';
     } else if (pathname === '/contact') {
-      document.title = 'Contact IDEN Bengaluru';
+      document.title = 'Contact IDEN';
     } else if (pathname.startsWith('/admin')) {
       document.title = 'Admin CMS Dashboard | IDEN';
     }

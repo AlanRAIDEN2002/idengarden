@@ -182,7 +182,7 @@ export function buildWhatsAppOrderMessage(params: {
     .join('\n');
 
   const sections = [
-    `Hello IDEN Bengaluru,`,
+    `Hello IDEN,`,
     `I would like to confirm my order (${params.orderNumber}):`,
     '',
     itemLines,
@@ -190,7 +190,7 @@ export function buildWhatsAppOrderMessage(params: {
     `Order Total: ${formatINR(params.subtotal)}`,
     `Name: ${params.customerName}`,
     `Phone: ${params.phone}`,
-    `Bengaluru Locality: ${params.locality}`,
+    `Locality: ${params.locality}`,
     `Address: ${params.address}`,
   ];
 

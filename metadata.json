@@ -1,6 +1,6 @@
 {
   "name": "IDEN — Bring Nature Closer.",
-  "description": "Premium botanical lifestyle and e-commerce storefront offering indoor plants, balcony garden setups, decorative pots, gardening accessories, and plant care products in Bengaluru, India.",
+  "description": "Premium botanical lifestyle and e-commerce storefront offering indoor plants, balcony garden setups, decorative pots, gardening accessories, and plant care products.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

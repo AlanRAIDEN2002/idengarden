@@ -30,7 +30,7 @@ export function BalconyGardensPage() {
     e.preventDefault();
     if (!customerName.trim() || !phone.trim() || !locality.trim()) {
       setError(
-        'Please enter your name, phone number, and Bengaluru locality to request a consultation.'
+        'Please enter your name, phone number, and locality to request a consultation.'
       );
       return;
     }
@@ -57,7 +57,7 @@ export function BalconyGardensPage() {
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center bg-soft-white rounded-[28px] border border-charcoal/8 p-7 sm:p-12">
         <div className="lg:col-span-6 space-y-5">
           <p className="text-xs font-semibold tracking-[0.14em] text-terracotta uppercase">
-            Complete Balcony Design & Setup · Bengaluru
+            Complete Balcony Design & Setup
           </p>
           <h1
             className="font-serif text-4xl sm:text-5xl lg:text-[56px] leading-[1.06] font-semibold text-charcoal"
@@ -68,7 +68,7 @@ export function BalconyGardensPage() {
           <p className="text-sm sm:text-base text-charcoal/75 leading-relaxed">
             Whether you have a compact apartment ledge or a wide family balcony, we curate
             sunlight-matched foliage, breathable terracotta and stoneware planters, wooden stands,
-            and complete doorstep setup across Bengaluru.
+            and complete doorstep setup for your home.
           </p>
           <div className="flex flex-wrap gap-3 pt-2">
             <a
@@ -89,7 +89,7 @@ export function BalconyGardensPage() {
         <div className="lg:col-span-6 aspect-[16/10] rounded-2xl overflow-hidden bg-warm-beige/30">
           <BotanicalImage
             src={IMAGES.balconyEscape}
-            alt="Transformed Bengaluru apartment balcony with layered palms, jasmine, terracotta planters and teak chair"
+            alt="Transformed apartment balcony with layered palms, jasmine, terracotta planters and teak chair"
             loading="eager"
             className="w-full h-full object-cover"
           />
@@ -190,15 +190,12 @@ export function BalconyGardensPage() {
             Tell Us About Your Balcony.
           </h2>
           <p className="text-sm text-charcoal/80 leading-relaxed">
-            Share a few quick details about your Bengaluru apartment balcony. Our botanical
+            Share a few quick details about your apartment balcony. Our botanical
             designers will respond on WhatsApp with a tailored plant palette, planter suggestions,
             and transparent setup estimate.
           </p>
           <div className="pt-3 space-y-2 text-xs text-charcoal/75">
-            <p>
-              · Serving Indiranagar, Koramangala, Whitefield, HSR, Jayanagar, Hebbal & across
-              Bengaluru
-            </p>
+            <p>· Tailored for compact ledges, family balconies, and open terraces</p>
             <p>· Zero obligation consultation — share balcony photos on WhatsApp next</p>
           </div>
         </div>
@@ -213,8 +210,8 @@ export function BalconyGardensPage() {
               <p className="text-sm text-charcoal/75 leading-relaxed">
                 Thank you, <strong>{submittedInquiry.customerName}</strong>. Your inquiry for a{' '}
                 <strong>{submittedInquiry.preferredCollection}</strong> setup in{' '}
-                <strong>{submittedInquiry.locality}</strong> has been logged with our Bengaluru
-                studio team.
+                <strong>{submittedInquiry.locality}</strong> has been logged with our studio
+                team.
               </p>
               <div className="flex flex-wrap gap-3 pt-2">
                 <a
@@ -292,7 +289,7 @@ export function BalconyGardensPage() {
                     htmlFor="inq-locality"
                     className="block text-xs font-semibold text-charcoal mb-1.5"
                   >
-                    Bengaluru Locality *
+                    Locality / Area *
                   </label>
                   <input
                     id="inq-locality"
@@ -300,7 +297,7 @@ export function BalconyGardensPage() {
                     required
                     value={locality}
                     onChange={(e) => setLocality(e.target.value)}
-                    placeholder="e.g. Indiranagar, Whitefield, HSR"
+                    placeholder="Your neighbourhood or area"
                     className="w-full px-4 py-2.5 rounded-xl bg-ivory border border-charcoal/15 text-sm text-charcoal focus:outline-none focus:border-forest"
                   />
                 </div>

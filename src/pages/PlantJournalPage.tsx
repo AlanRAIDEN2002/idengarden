@@ -86,7 +86,7 @@ export function PlantJournalPage({ activeSlug }: PlantJournalPageProps) {
           <Leaf className="w-5 h-5 text-forest shrink-0 mt-1" aria-hidden="true" />
           <div>
             <h2 className="font-serif text-2xl font-semibold text-charcoal mb-1">
-              Bengaluru Climate Note
+              Seasonal Climate Note
             </h2>
             <p className="text-sm text-charcoal/80 leading-relaxed">{activeGuide.bengaluruTip}</p>
           </div>
@@ -119,7 +119,7 @@ export function PlantJournalPage({ activeSlug }: PlantJournalPageProps) {
         </h1>
         <p className="text-sm sm:text-base text-charcoal/70 mt-2 max-w-2xl">
           Practical, jargon-free guidance covering sunlight, watering, soil, and seasonal rhythms
-          for apartment plants in Bengaluru.
+          for modern urban homes and balconies.
         </p>
       </div>
 

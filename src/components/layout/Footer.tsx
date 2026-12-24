@@ -13,7 +13,7 @@ export function Footer() {
 
   const whatsappDirect = buildWhatsAppUrl(
     WHATSAPP_NUMBER,
-    'Hello IDEN Bengaluru, I would love to enquire about indoor plants or a balcony garden setup.'
+    'Hello IDEN, I would love to enquire about indoor plants or a balcony garden setup.'
   );
 
   return (
@@ -31,8 +31,8 @@ export function Footer() {
             </a>
             <p className="text-sm text-ivory/80 leading-relaxed max-w-sm">
               Bring nature closer to home. Thoughtfully selected indoor plants, complete balcony
-              garden setups, handcrafted planters, and calm plant-care guidance crafted for
-              Bengaluru living.
+              garden setups, handcrafted planters, and calm plant-care guidance crafted for modern
+              urban living.
             </p>
             <div className="flex items-center gap-3 pt-2">
               <a
@@ -160,8 +160,8 @@ export function Footer() {
         </div>
 
         <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-ivory/65">
-          <p>© {new Date().getFullYear()} IDEN Botanical Studio, Bengaluru. All rights reserved.</p>
-          <p>Hand-selected foliage & apartment balcony installations across Bengaluru.</p>
+          <p>© {new Date().getFullYear()} IDEN Botanical Studio. All rights reserved.</p>
+          <p>Hand-selected foliage & apartment balcony installations crafted with care.</p>
         </div>
       </div>
     </footer>

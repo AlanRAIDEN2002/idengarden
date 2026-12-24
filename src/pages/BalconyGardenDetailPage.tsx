@@ -117,7 +117,7 @@ export function BalconyGardenDetailPage({ slug }: BalconyGardenDetailPageProps) 
       number: '03 – Install',
       title: 'Deliver & Style Your Retreat',
       description:
-        'Our Bengaluru studio team delivers, mounts or arranges every piece neatly, and walks you through your tailored care guide.',
+        'Our studio team delivers, mounts or arranges every piece neatly, and walks you through your tailored care guide.',
       image: garden.mainImage,
       imagePosition: garden.mainImagePosition ?? 'center center',
       imageClass: garden.mainImageClass ?? '',
@@ -437,7 +437,7 @@ export function BalconyGardenDetailPage({ slug }: BalconyGardenDetailPageProps) 
             Everything Your Garden Needs
           </h2>
           <p className="text-sm sm:text-base text-charcoal/70 mt-2">
-            Transparent itemised components delivered, potted, and arranged by our Bengaluru studio
+            Transparent itemised components delivered, potted, and arranged by our studio
             team.
           </p>
         </div>
@@ -555,7 +555,7 @@ export function BalconyGardenDetailPage({ slug }: BalconyGardenDetailPageProps) 
             </h2>
             <p className="text-sm text-charcoal/75 mt-2 leading-relaxed">
               Every living garden needs regular attention. Here is the realistic weekly rhythm for
-              keeping this balcony healthy across Bengaluru’s seasons.
+              keeping this balcony healthy through every season.
             </p>
           </div>
 

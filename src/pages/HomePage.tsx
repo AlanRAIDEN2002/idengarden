@@ -120,7 +120,7 @@ export function HomePage() {
               <div className="relative min-h-[300px] sm:min-h-[460px] lg:min-h-[520px] flex-1 rounded-3xl overflow-hidden bg-warm-beige/30">
                 <BotanicalImage
                   src={IMAGES.heroLiving}
-                  alt="Sunlit Bengaluru apartment interior featuring a Fiddle Leaf Fig in warm stoneware and trailing pothos on a teak plant stand"
+                  alt="Sunlit urban apartment interior featuring a Fiddle Leaf Fig in warm stoneware and trailing pothos on a teak plant stand"
                   loading="eager"
                   className="w-full h-full object-cover"
                 />
@@ -195,7 +195,7 @@ export function HomePage() {
                       <Leaf className="w-4 h-4 text-forest shrink-0 mt-0.5" aria-hidden="true" />
                       <div>
                         <p className="font-semibold text-charcoal">Carefully selected plants</p>
-                        <p className="text-[11px] text-charcoal/65">Acclimatised for Bengaluru light</p>
+                        <p className="text-[11px] text-charcoal/65">Acclimatised for indoor light</p>
                       </div>
                     </li>
                     <li className="flex items-start gap-2.5">
@@ -223,7 +223,7 @@ export function HomePage() {
                     <Leaf className="w-4 h-4 text-forest shrink-0 mt-0.5" aria-hidden="true" />
                     <div>
                       <p className="font-semibold text-charcoal">Carefully selected plants</p>
-                      <p className="text-charcoal/65">Nursery-acclimatised for Bengaluru light</p>
+                      <p className="text-charcoal/65">Nursery-acclimatised for home light</p>
                     </div>
                   </li>
                   <li className="flex items-start gap-2.5">
@@ -402,7 +402,7 @@ export function HomePage() {
                 </h2>
                 <p className="text-sm sm:text-base text-charcoal/70 leading-relaxed mb-8">
                   We handle sunlight assessment, plant pairing, handcrafted planters, and clean
-                  setup across Bengaluru apartments—so you step straight into a finished space.
+                  setup for modern apartments—so you step straight into a finished space.
                 </p>
 
                 <ol className="space-y-6 mb-9">
@@ -420,7 +420,7 @@ export function HomePage() {
                     {
                       step: '03.',
                       title: 'We deliver and set it up for you.',
-                      desc: 'Our Bengaluru team brings every plant pre-potted, arranges the space cleanly, and leaves a simple care guide.',
+                      desc: 'Our team brings every plant pre-potted, arranges the space cleanly, and leaves a simple care guide.',
                     },
                   ].map((item) => (
                     <li key={item.step} className="flex items-start gap-4">
@@ -452,7 +452,7 @@ export function HomePage() {
             <div className="lg:col-span-7 flex flex-col">
               <div className="flex items-center justify-between flex-wrap gap-3 mb-4">
                 <p className="text-xs font-medium text-charcoal/65">
-                  Apartment Balcony Transformation · Bengaluru
+                  Apartment Balcony Transformation
                 </p>
                 <div
                   className="inline-flex items-center gap-1 p-1 rounded-full bg-ivory border border-charcoal/10"
@@ -489,7 +489,7 @@ export function HomePage() {
                   <figure className="relative rounded-2xl overflow-hidden bg-warm-beige/30 min-h-[260px]">
                     <BotanicalImage
                       src={IMAGES.balconyBefore}
-                      alt="Empty unfurnished Bengaluru apartment balcony before IDEN styling"
+                      alt="Empty unfurnished apartment balcony before IDEN styling"
                       className="w-full h-full object-cover"
                     />
                     <figcaption className="absolute bottom-3 left-3 px-3 py-1 rounded-full bg-charcoal/80 text-soft-white text-xs font-medium">
@@ -499,7 +499,7 @@ export function HomePage() {
                   <figure className="relative rounded-2xl overflow-hidden bg-warm-beige/30 min-h-[260px]">
                     <BotanicalImage
                       src={IMAGES.balconyEscape}
-                      alt="Lush transformed Bengaluru apartment balcony after IDEN styling"
+                      alt="Lush transformed apartment balcony after IDEN styling"
                       className="w-full h-full object-cover"
                     />
                     <figcaption className="absolute bottom-3 left-3 px-3 py-1 rounded-full bg-forest/90 text-soft-white text-xs font-medium">
@@ -725,14 +725,13 @@ export function HomePage() {
       <section className="max-w-[1320px] mx-auto px-5 sm:px-8">
         <div className="mb-10">
           <p className="text-xs font-semibold tracking-[0.14em] text-terracotta uppercase mb-2">
-            Real Bengaluru Homes
+            Real Urban Homes
           </p>
           <h2 className="font-serif text-4xl sm:text-5xl font-semibold text-charcoal">
             Customer Gardens
           </h2>
           <p className="text-sm sm:text-base text-charcoal/70 mt-2 max-w-xl">
-            How apartment residents, new homeowners, and families across Bengaluru live with their
-            IDEN spaces.
+            How apartment residents, new homeowners, and families live with their IDEN spaces.
           </p>
         </div>
 

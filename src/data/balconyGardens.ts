@@ -108,7 +108,7 @@ export const INITIAL_BALCONY_GARDENS: BalconyGarden[] = [
       {
         name: 'Pre-Potting & Nursery Acclimatisation',
         quantity: 'Included',
-        description: 'All plants arrive cleanly potted in Bengaluru with zero soil mess at home.',
+        description: 'All plants arrive cleanly potted with zero soil mess at home.',
       },
       {
         name: 'Doorstep Delivery & Spatial Placement',
@@ -177,7 +177,7 @@ export const INITIAL_BALCONY_GARDENS: BalconyGarden[] = [
       appearance:
         'A rich, enveloping canopy of feathery Areca palms, fenestrated Monstera leaves, velvety Philodendrons, and cascading Pothos arranged in overlapping heights to soften concrete walls and railings.',
       inspiration:
-        'Drawn from Bengaluru’s heritage garden bungalows and tropical resort courtyards—creating a cooler, shaded micro-climate right outside your living room.',
+        'Drawn from heritage garden bungalows and tropical resort courtyards—creating a cooler, shaded micro-climate right outside your living room.',
       arrangement:
         'Tall Areca Palms form a breezy privacy backdrop along the outer edge, mid-tier Monstera and Philodendron fill the middle plane, and trailing Pothos and ferns cascade along side ledges.',
       specialHighlight:
@@ -233,7 +233,7 @@ export const INITIAL_BALCONY_GARDENS: BalconyGarden[] = [
       {
         name: 'Expanded Clay Balls (LECA) Drainage Base',
         quantity: '8 kg',
-        description: 'Ensures rapid drainage during Bengaluru monsoon showers.',
+        description: 'Ensures rapid drainage during heavy monsoon showers.',
       },
     ],
     accessories: [
@@ -475,11 +475,11 @@ export const INITIAL_BALCONY_GARDENS: BalconyGarden[] = [
       appearance:
         'A joyful, sun-drenched tapestry of magenta bougainvillea, fragrant ivory star jasmine, coral ixora clusters, and lush green foliage anchors housed in hand-fired terracotta and cream ceramic planters.',
       inspiration:
-        'Inspired by classic Bengaluru garden verandas where twilight jasmine fragrance and year-round bougainvillea blooms greet every morning coffee.',
+        'Inspired by classic garden verandas where twilight jasmine fragrance and year-round bougainvillea blooms greet every morning coffee.',
       arrangement:
         'Sun-hungry bougainvillea and star jasmine stand closest to the outer railing where rays are strongest, stepped down into compact ixora blooms and backed by heat-tolerant palms for softness.',
       specialHighlight:
-        'Carefully staggered flowering cycles ensure colour across Bengaluru’s sunny winter, warm spring, and post-monsoon seasons—not just a one-week nursery display.',
+        'Carefully staggered flowering cycles ensure colour across sunny winter, warm spring, and post-monsoon seasons—not just a one-week nursery display.',
       suitableHomes:
         'Best for sunny south- or west-facing apartments, families who love natural fragrance, and homeowners drawn to warm expressive colour.',
     },
@@ -555,7 +555,7 @@ export const INITIAL_BALCONY_GARDENS: BalconyGarden[] = [
       {
         name: 'Doorstep Delivery, Arrangement & Seasonal Calendar',
         quantity: '3 hrs on-site',
-        description: 'Includes a Bengaluru seasonal feeding & deadheading calendar.',
+        description: 'Includes a seasonal feeding & deadheading calendar.',
       },
     ],
     careGuide: {
@@ -622,7 +622,7 @@ export const INITIAL_BALCONY_GARDENS: BalconyGarden[] = [
       arrangement:
         'Varied heights are clustered cleanly along a sunlit bench or ledge: tall architectural cacti anchor the rear corner while low rosette bowls sit forward for close appreciation.',
       specialHighlight:
-        'Engineered with ultra-gritty mineral soil and porous terracotta bowls specifically calibrated to survive Bengaluru’s humid monsoon without root rot.',
+        'Engineered with ultra-gritty mineral soil and porous terracotta bowls specifically calibrated to survive humid monsoon weeks without root rot.',
       suitableHomes:
         'Ideal for bright sunny balconies, busy travellers who want forgiving watering intervals, and lovers of sculptural architectural forms.',
     },
@@ -928,7 +928,7 @@ export const INITIAL_BALCONY_GARDENS: BalconyGarden[] = [
       {
         name: 'Brushed Brass Fine-Mist Sprayer',
         quantity: '1 mister',
-        description: 'Keeps overhead ferns fresh and vibrant during dry Bengaluru afternoons.',
+        description: 'Keeps overhead ferns fresh and vibrant during dry warm afternoons.',
       },
     ],
     installationAndSetup: [
@@ -1186,7 +1186,7 @@ export const INITIAL_BALCONY_GARDENS: BalconyGarden[] = [
       {
         name: 'Weather-Treated 3-Level Slatted Teak Plant Stand',
         quantity: '1 stand (90 × 55 × 85 cm)',
-        description: 'Outdoor-oiled hardwood stand built for Bengaluru humidity and rain.',
+        description: 'Outdoor-oiled hardwood stand built for humidity and rain.',
       },
       {
         name: 'Matching Protective Saucers & Pruning Shears',

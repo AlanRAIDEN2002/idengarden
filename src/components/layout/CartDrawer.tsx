@@ -52,7 +52,7 @@ export function CartDrawer() {
   const handleConfirmOrder = (e: React.FormEvent) => {
     e.preventDefault();
     if (!customerName.trim() || !phone.trim() || !locality.trim() || !address.trim()) {
-      setError('Please fill in your name, phone number, Bengaluru locality, and delivery address.');
+      setError('Please fill in your name, phone number, locality, and delivery address.');
       return;
     }
     if (cartLines.length === 0) {
@@ -127,8 +127,8 @@ export function CartDrawer() {
             </h2>
             <p className="text-xs text-charcoal/60 mt-0.5">
               {step === 'confirmed'
-                ? 'Confirmed with IDEN Bengaluru Studio'
-                : 'Hand-delivered across Bengaluru'}
+                ? 'Confirmed with IDEN Botanical Studio'
+                : 'Carefully packed and hand-delivered'}
             </p>
           </div>
           <button
@@ -154,8 +154,7 @@ export function CartDrawer() {
                 </div>
                 <p className="text-sm text-charcoal/80 leading-relaxed">
                   Thank you, <strong>{confirmedOrder.customerName}</strong>. Send the pre-filled
-                  WhatsApp message below to confirm delivery timing and payment with our Bengaluru
-                  team.
+                  WhatsApp message below to confirm delivery timing and payment with our team.
                 </p>
                 <p className="text-sm font-semibold text-charcoal tabular-nums pt-1">
                   Total: {formatINR(confirmedOrder.subtotal)}
@@ -305,7 +304,7 @@ export function CartDrawer() {
               </div>
               <div>
                 <label htmlFor="wa-locality" className="block text-xs font-semibold text-charcoal mb-1.5">
-                  Bengaluru Locality *
+                  Locality / Area *
                 </label>
                 <input
                   id="wa-locality"
@@ -313,7 +312,7 @@ export function CartDrawer() {
                   required
                   value={locality}
                   onChange={(e) => setLocality(e.target.value)}
-                  placeholder="e.g. Indiranagar, HSR Layout, Whitefield"
+                  placeholder="Your neighbourhood or area"
                   className="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-charcoal/15 text-sm text-charcoal focus:outline-none focus:border-forest"
                 />
               </div>
@@ -358,8 +357,7 @@ export function CartDrawer() {
               </span>
             </div>
             <p className="text-[11px] text-charcoal/60 leading-relaxed">
-              Orders are confirmed personally via WhatsApp with delivery slot scheduling across
-              Bengaluru.
+              Orders are confirmed personally via WhatsApp with convenient delivery slot scheduling.
             </p>
 
             {step === 'bag' ? (

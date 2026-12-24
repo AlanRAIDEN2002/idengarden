@@ -87,7 +87,7 @@ export function ShopPage() {
       {/* Header */}
       <div className="mb-10">
         <p className="text-xs font-semibold tracking-[0.14em] text-terracotta uppercase mb-2">
-          IDEN Bengaluru Store
+          IDEN Botanical Store
         </p>
         <h1 className="font-serif text-4xl sm:text-5xl font-semibold text-charcoal capitalize">
           {activeHeading}
@@ -246,7 +246,7 @@ export function ShopPage() {
             No matching botanical items found
           </h2>
           <p className="text-sm text-charcoal/70 max-w-md mx-auto mb-6">
-            Try clearing your active filters or search keyword to explore our full Bengaluru
+            Try clearing your active filters or search keyword to explore our full botanical
             catalogue.
           </p>
           <button

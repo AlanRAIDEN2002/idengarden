@@ -29,7 +29,7 @@ export const HERO_COLLECTION_SLIDES: HeroFeaturedSlide[] = [
     id: 'slide-balcony',
     eyebrow: 'Featured Setup',
     title: 'Signature Balcony',
-    subtitle: 'Designed for urban Bengaluru homes',
+    subtitle: 'Designed for modern urban homes',
     image: IMAGES.balconyEscape,
     targetPath: '/balcony-gardens',
   },
@@ -68,7 +68,7 @@ export const FEATURED_BALCONY_SLIDES: FeaturedBalconySlide[] = [
     eyebrow: 'Ready-Made Apartment Setup',
     heading: 'Morning Coffee Under Filtered Leaves.',
     description:
-      'Layered Areca palms, fragrant trailing jasmine, and warm terracotta planters arranged to suit east-facing Bengaluru apartments.',
+      'Layered Areca palms, fragrant trailing jasmine, and warm terracotta planters arranged to suit east-facing apartments.',
     ctaLabel: 'Explore Signature Balcony',
     targetPath: '/products/signature-balcony-collection',
     image: IMAGES.heroLiving,
@@ -105,7 +105,7 @@ export const LIFESTYLE_COLLECTIONS: LifestyleCollectionMeta[] = [
   {
     slug: 'sunny-balcony-plants',
     title: 'Sunny balcony plants',
-    subtitle: 'Sun-loving palms and blossoms built for open Bengaluru terraces.',
+    subtitle: 'Sun-loving palms and blossoms built for open terraces and balconies.',
     image: IMAGES.balconyEscape,
     imagePosition: 'left center',
   },
@@ -142,7 +142,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     subCategory: 'Statement Plants',
     shortDescription: 'Architectural violin-shaped foliage potted in handcrafted speckled stoneware.',
     description:
-      'Grown and acclimatised for indoor Bengaluru light, this sculptural Fiddle Leaf Fig anchors bright living rooms with calm vertical presence. Arrives potted in our breathable matte ivory ceramic planter with an airy coco-perlite blend.',
+      'Grown and acclimatised for bright indoor light, this sculptural Fiddle Leaf Fig anchors living rooms with calm vertical presence. Arrives potted in our breathable matte ivory ceramic planter with an airy coco-perlite blend.',
     price: 2850,
     availability: 'In Stock',
     image: IMAGES.heroLiving,
@@ -181,7 +181,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     subCategory: 'Indoor Plants',
     shortDescription: 'Lush split tropical leaves that bring relaxed warmth to apartment corners.',
     description:
-      'A quintessential indoor companion for Bengaluru homes. Our mature Monstera specimens feature natural leaf fenestrations and settle comfortably into bright-to-medium rooms with minimal fuss.',
+      'A quintessential indoor companion for modern homes. Our mature Monstera specimens feature natural leaf fenestrations and settle comfortably into bright-to-medium rooms with minimal fuss.',
     price: 1650,
     availability: 'In Stock',
     image: IMAGES.indoorPlants,
@@ -252,7 +252,7 @@ export const INITIAL_PRODUCTS: Product[] = [
   {
     id: 'prod-areca-balcony-palm',
     slug: 'areca-palm-terracotta-balcony',
-    name: 'Bengaluru Areca Palm',
+    name: 'Areca Palm',
     botanicalName: 'Dypsis lutescens',
     mainCategory: 'plants',
     subCategory: 'Balcony Plants',
@@ -296,7 +296,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     subCategory: 'Flowering Plants',
     shortDescription: 'Delicate ivory evening blooms with a soft natural fragrance for sunny ledges.',
     description:
-      'Loved across Bengaluru balconies for its generous white blossoms and gentle twilight scent. Supplied trained on a neat natural stake in a sturdy handcrafted terracotta pot.',
+      'Loved across apartment balconies for its generous white blossoms and gentle twilight scent. Supplied trained on a neat natural stake in a sturdy handcrafted terracotta pot.',
     price: 1180,
     availability: 'In Stock',
     image: IMAGES.balconyEscape,
@@ -333,7 +333,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     subCategory: 'Low-maintenance Plants',
     shortDescription: 'Cascading heart-shaped vines suited for shelves, consoles, and balcony walls.',
     description:
-      'Effortless indoor greenery that adapts gracefully to almost any Bengaluru apartment corner. Lush trailing stems arrive pre-potted in a smooth terracotta bowl.',
+      'Effortless indoor greenery that adapts gracefully to almost any apartment corner. Lush trailing stems arrive pre-potted in a smooth terracotta bowl.',
     price: 890,
     availability: 'In Stock',
     image: IMAGES.heroLiving,
@@ -407,7 +407,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     subCategory: 'Easy Green Balcony',
     shortDescription: '7 low-maintenance plants and coordinated planters tailored for busy professionals.',
     description:
-      'Built for effortless calm across medium-sized Bengaluru balconies (40–70 sq. ft.). Combines drought-tolerant sculptural foliage, breathable terracotta and self-watering planters, a wooden tiered plant bench, and full doorstep setup.',
+      'Built for effortless calm across medium-sized balconies (40–70 sq. ft.). Combines drought-tolerant sculptural foliage, breathable terracotta and self-watering planters, a wooden tiered plant bench, and full doorstep setup.',
     price: 14800,
     availability: 'Made to Order',
     image: IMAGES.balconyEscape,
@@ -437,7 +437,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     subCategory: 'Signature Balcony',
     shortDescription: 'Our flagship layered green retreat with 12 curated plants, wall ledges, and warm lighting.',
     description:
-      'Turns an everyday 60–110 sq. ft. balcony into your favourite room in the apartment. Includes 12 sunlight-matched plants across tall palms, fragrant bloomers, and cascading wall foliage, handcrafted ceramic and terracotta pots, floating wooden shelves, and complete installation by our Bengaluru team.',
+      'Turns an everyday 60–110 sq. ft. balcony into your favourite room in the apartment. Includes 12 sunlight-matched plants across tall palms, fragrant bloomers, and cascading wall foliage, handcrafted ceramic and terracotta pots, floating wooden shelves, and complete installation by our team.',
     price: 26500,
     availability: 'Made to Order',
     image: IMAGES.balconyEscape,
@@ -467,7 +467,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     subCategory: 'Complete Balcony Transformation',
     shortDescription: 'Bespoke end-to-end balcony design, decking, seating, planters, and botanical installation.',
     description:
-      'For new homeowners and large family terraces (100+ sq. ft.) seeking a fully realised outdoor living room. Includes on-site sunlight assessment in Bengaluru, custom layout proposal, interlocking wood decking, bespoke planter palette, 16–22 mature plants, ambient lanterns, and seasonal care handover.',
+      'For new homeowners and large family terraces (100+ sq. ft.) seeking a fully realised outdoor living room. Includes a sunlight assessment, custom layout proposal, interlocking wood decking, bespoke planter palette, 16–22 mature plants, ambient lanterns, and seasonal care handover.',
     price: 48000,
     availability: 'Made to Order',
     image: IMAGES.balconyEscape,
@@ -528,7 +528,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     subCategory: 'Terracotta Pots',
     shortDescription: 'Porous unglazed clay pot that breathes naturally to keep roots healthy in humid weather.',
     description:
-      'Wheel-thrown by local artisans in unglazed natural clay. Its gentle porosity prevents overwatering during Bengaluru monsoons and develops a soft organic patina over time.',
+      'Wheel-thrown by local artisans in unglazed natural clay. Its gentle porosity prevents overwatering during humid monsoon weeks and develops a soft organic patina over time.',
     price: 680,
     availability: 'In Stock',
     image: IMAGES.potsPlanters,
@@ -617,7 +617,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     subCategory: 'Potting Mix',
     shortDescription: 'Balanced indoor & balcony blend of aged cocopeat, vermicompost, perlite, and neem cake.',
     description:
-      'Formulated specifically for potted urban plants in Bengaluru. Lightweight enough for high-rise balconies while keeping roots aerated, nourished, and protected from fungal compaction.',
+      'Formulated specifically for potted urban plants. Lightweight enough for high-rise balconies while keeping roots aerated, nourished, and protected from fungal compaction.',
     price: 490,
     availability: 'In Stock',
     image: IMAGES.plantCare,
@@ -739,7 +739,7 @@ export const INITIAL_PLANT_GUIDES: PlantGuide[] = [
     commonName: 'Monstera Deliciosa',
     botanicalName: 'Monstera deliciosa',
     summary:
-      'How to encourage healthy leaf splits, prevent yellowing, and position Monstera in Bengaluru apartments.',
+      'How to encourage healthy leaf splits, prevent yellowing, and position Monstera in modern apartments.',
     sunlight:
       'Bright, indirect daylight works best—place 4 to 6 feet from an east- or west-facing window. Direct harsh midday sun can scorch leaves, while very dim corners slow fenestration.',
     watering:
@@ -747,7 +747,7 @@ export const INITIAL_PLANT_GUIDES: PlantGuide[] = [
     soil:
       'Use an airy, chunky potting blend combining cocopeat, perlite, aged bark, and vermicompost so roots breathe freely.',
     humidityAndClimate:
-      'Thrives naturally in Bengaluru’s 55–70% humidity. Wipe dust off large leaves monthly with a damp cotton cloth so foliage photosynthesises cleanly.',
+      'Thrives naturally in moderate indoor humidity (55–70%). Wipe dust off large leaves monthly with a damp cotton cloth so foliage photosynthesises cleanly.',
     bengaluruTip:
       'During the cooler December–January mornings and monsoon weeks, stretch watering intervals by 3–4 days to keep roots crisp and rot-free.',
     difficulty: 'Easy',
@@ -786,7 +786,7 @@ export const INITIAL_PLANT_GUIDES: PlantGuide[] = [
     id: 'guide-balcony-sunlight',
     slug: 'choosing-plants-for-bengaluru-balconies',
     title: 'Choosing Plants by Balcony Sunlight Direction',
-    botanicalName: 'Bengaluru Balcony Guide',
+    botanicalName: 'Balcony Sunlight Guide',
     summary:
       'A practical map to matching East, West, North, and South apartment balconies with resilient greenery.',
     sunlight:
@@ -798,7 +798,7 @@ export const INITIAL_PLANT_GUIDES: PlantGuide[] = [
     humidityAndClimate:
       'Group taller palms at the windward corner to shelter delicate ferns and flowering planters behind a natural micro-climate.',
     bengaluruTip:
-      'Porous raw terracotta pots naturally cool roots during Bengaluru’s warm March–April afternoons while draining swiftly during heavy October showers.',
+      'Porous raw terracotta pots naturally cool roots during warm summer afternoons while draining swiftly during heavy seasonal showers.',
     difficulty: 'Beginner Friendly',
     readTime: '5 min read',
     image: IMAGES.balconyEscape,
@@ -822,7 +822,7 @@ export const INITIAL_PLANT_GUIDES: PlantGuide[] = [
     humidityAndClimate:
       'Washed low-EC cocopeat keeps roots gently hydrated during dry winter breezes while preventing compact crusting.',
     bengaluruTip:
-      'Skip heavy local red mud for apartment pots—it turns brick-hard in dry weather and waterlogs roots during Bengaluru rains.',
+      'Skip heavy local red mud for apartment pots—it turns brick-hard in dry weather and waterlogs roots during heavy rains.',
     difficulty: 'Beginner Friendly',
     readTime: '3 min read',
     image: IMAGES.plantCare,
@@ -841,7 +841,7 @@ export const INITIAL_PLANT_GUIDES: PlantGuide[] = [
     sunlight:
       'Bright filtered daylight or gentle morning sun. Harsh unshaded afternoon west sun can bleach fronds pale yellow.',
     watering:
-      'Water 2–3 times weekly in warm Bengaluru summers when the top inch dries; cut back to twice weekly in monsoon and winter.',
+      'Water 2–3 times weekly in warm summers when the top inch dries; cut back to twice weekly in monsoon and winter.',
     soil:
       'Aerated organic potting mix with cocopeat, vermicompost, and a bottom layer of expanded clay balls for brisk drainage.',
     humidityAndClimate:
@@ -937,7 +937,7 @@ export const INITIAL_PLANT_GUIDES: PlantGuide[] = [
     commonName: 'Fragrant Star Jasmine',
     botanicalName: 'Trachelospermum jasminoides',
     summary:
-      'Evergreen climbing vines producing fragrant ivory pinwheel blossoms across sunny Bengaluru balconies.',
+      'Evergreen climbing vines producing fragrant ivory pinwheel blossoms across sunny apartment balconies.',
     sunlight:
       'Requires 3–5 hours of direct morning or gentle afternoon sunlight for generous flowering flushes.',
     watering:
@@ -1070,7 +1070,7 @@ export const INITIAL_PLANT_GUIDES: PlantGuide[] = [
     soil:
       'Well-draining gritty potting blend in breathable terracotta pots.',
     humidityAndClimate:
-      'Loves Bengaluru heat and breezes; blooms strongest from November through May.',
+      'Loves warm heat and gentle breezes; blooms strongest through sunny dry months.',
     bengaluruTip:
       'Light tip pruning after each bloom flush keeps growth compact and triggers fresh colour bursts.',
     difficulty: 'Easy',
@@ -1095,7 +1095,7 @@ export const INITIAL_PLANT_GUIDES: PlantGuide[] = [
     soil:
       'Slightly acidic organic potting mix enriched with cocopeat and aged leaf mould.',
     humidityAndClimate:
-      'Flourishes in Bengaluru’s warm days and mild nights.',
+      'Flourishes in warm days and mild evenings.',
     bengaluruTip:
       'Deadhead spent clusters cleanly above the nearest leaf pair to encourage continuous re-blooming.',
     difficulty: 'Easy',
@@ -1136,7 +1136,7 @@ export const CUSTOMER_GARDENS: CustomerGardenStory[] = [
   {
     id: 'story-indiranagar',
     title: 'East-Facing Morning Sanctuary',
-    locality: 'Indiranagar, Bengaluru',
+    locality: 'Morning Sun Apartment',
     balconySpec: '65 sq. ft. · Signature Balcony Setup',
     residentName: 'Meera & Karthik Nair',
     residentRole: 'Product Designer & Architect',
@@ -1149,7 +1149,7 @@ export const CUSTOMER_GARDENS: CustomerGardenStory[] = [
   {
     id: 'story-whitefield',
     title: 'Warm Minimalist Living Room',
-    locality: 'Whitefield, Bengaluru',
+    locality: 'Sunlit Living Space',
     balconySpec: 'Bright Corner · Indoor Statement Edit',
     residentName: 'Ananya Deshmukh',
     residentRole: 'Engineering Lead',
@@ -1162,7 +1162,7 @@ export const CUSTOMER_GARDENS: CustomerGardenStory[] = [
   {
     id: 'story-koramangala',
     title: 'Low-Maintenance Family Nook',
-    locality: 'Koramangala, Bengaluru',
+    locality: 'Family Apartment Home',
     balconySpec: '48 sq. ft. · Easy Green Balcony',
     residentName: 'Rohan & Priya Menon',
     residentRole: 'New Homeowners',
@@ -1180,14 +1180,14 @@ export const INSTAGRAM_GALLERY = [
     image: IMAGES.heroLiving,
     imagePosition: 'left center',
     caption: 'Morning light across a Fiddle Leaf Fig and trailing pothos on natural teak.',
-    tag: 'Indoor Styling · Indiranagar',
+    tag: 'Indoor Styling',
     linkedPath: '/products/fiddle-leaf-fig-ivory-planter',
   },
   {
     id: 'ig-2',
     image: IMAGES.balconyEscape,
     imagePosition: 'center center',
-    caption: 'Golden hour on an east-facing Bengaluru balcony with Areca palms and jasmine.',
+    caption: 'Golden hour on an east-facing apartment balcony with Areca palms and jasmine.',
     tag: 'Signature Balcony',
     linkedPath: '/balcony-gardens',
   },

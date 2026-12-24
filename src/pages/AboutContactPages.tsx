@@ -22,13 +22,13 @@ export function AboutPage() {
             Bring Nature Closer to Home.
           </h1>
           <p className="text-sm sm:text-base text-charcoal/80 leading-relaxed">
-            IDEN is a Bengaluru-born botanical studio built around a simple conviction: living with
+            IDEN is a botanical lifestyle studio built around a simple conviction: living with
             plants should feel effortless, architectural, and restorative—never overwhelming.
           </p>
           <p className="text-sm sm:text-base text-charcoal/80 leading-relaxed">
             Rather than leaving you to guess between nursery grow bags and mismatched pots, we pair
             acclimatised indoor and balcony plants with breathable stoneware, raw terracotta, airy
-            potting mixes, and clear seasonal guidance suited to Bengaluru’s light and weather.
+            potting mixes, and clear seasonal guidance suited to urban light and weather.
           </p>
           <div className="flex flex-wrap gap-3 pt-2">
             <button
@@ -66,7 +66,7 @@ export function AboutPage() {
             body: 'We select resilient foliage, self-draining breathable planters, and aerated mixes so busy professionals and families can enjoy lush greenery with ten minutes of weekly care.',
           },
           {
-            title: 'Bengaluru Light & Climate First',
+            title: 'Light & Climate First',
             body: 'Every recommendation accounts for your apartment’s actual orientation—morning east glare, warm west balconies, sheltered north corners, and monsoon drainage.',
           },
           {
@@ -106,7 +106,7 @@ export function ContactPage() {
     submitBalconyInquiry({
       customerName: name.trim(),
       phone: phone.trim(),
-      locality: locality.trim() || 'Bengaluru',
+      locality: locality.trim() || 'Not specified',
       balconySize: 'General Inquiry',
       sunlightExposure: 'Bright Indirect (North/Shaded)',
       preferredCollection: 'General Contact / Custom Request',
@@ -128,7 +128,7 @@ export function ContactPage() {
               Get in Touch
             </p>
             <h1 className="font-serif text-4xl sm:text-5xl font-semibold text-charcoal">
-              Speak With Our Bengaluru Studio.
+              Speak With Our Studio.
             </h1>
             <p className="text-sm sm:text-base text-charcoal/75 mt-3 leading-relaxed">
               Questions about choosing the right plant for a shaded living room, custom planter
@@ -155,7 +155,7 @@ export function ContactPage() {
             <a
               href={buildWhatsAppUrl(
                 WHATSAPP_NUMBER,
-                'Hello IDEN Bengaluru, I have a question about plants and balcony setups.'
+                'Hello IDEN, I have a question about plants and balcony setups.'
               )}
               target="_blank"
               rel="noopener noreferrer"
@@ -173,7 +173,7 @@ export function ContactPage() {
               <CheckCircle2 className="w-10 h-10 text-forest" aria-hidden="true" />
               <h2 className="font-serif text-3xl font-semibold text-charcoal">Message Received</h2>
               <p className="text-sm text-charcoal/75 leading-relaxed">
-                Thank you for writing to IDEN. Our Bengaluru plant specialists have received your
+                Thank you for writing to IDEN. Our plant specialists have received your
                 note and will reach out shortly via WhatsApp or phone.
               </p>
               <button
@@ -226,14 +226,14 @@ export function ContactPage() {
               </div>
               <div>
                 <label htmlFor="contact-locality" className="block text-xs font-semibold text-charcoal mb-1.5">
-                  Bengaluru Locality
+                  Locality / Area
                 </label>
                 <input
                   id="contact-locality"
                   type="text"
                   value={locality}
                   onChange={(e) => setLocality(e.target.value)}
-                  placeholder="e.g. Koramangala, Indiranagar, Whitefield"
+                  placeholder="Your neighbourhood or area"
                   className="w-full px-4 py-2.5 rounded-xl bg-ivory border border-charcoal/15 text-sm text-charcoal focus:outline-none focus:border-forest"
                 />
               </div>

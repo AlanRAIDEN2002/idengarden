@@ -73,8 +73,8 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
   const quickWhatsAppUrl = buildWhatsAppUrl(
     WHATSAPP_NUMBER,
     showPrice
-      ? `Hello IDEN Bengaluru, I would like to enquire about ${product.name} (${activeVariant?.label ?? 'Standard'}) — ${formatINR(unitPrice)}.`
-      : `Hello IDEN Bengaluru, I would like to enquire about ${product.name} (${activeVariant?.label ?? 'Standard'}).`
+      ? `Hello IDEN, I would like to enquire about ${product.name} (${activeVariant?.label ?? 'Standard'}) — ${formatINR(unitPrice)}.`
+      : `Hello IDEN, I would like to enquire about ${product.name} (${activeVariant?.label ?? 'Standard'}).`
   );
 
   return (
@@ -293,7 +293,7 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
                 className="w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-full border border-forest/25 text-forest text-sm font-semibold hover:bg-forest/5 transition-colors"
               >
                 <MessageCircle className="w-4 h-4" aria-hidden="true" />
-                <span>Ask Our Bengaluru Team on WhatsApp</span>
+                <span>Ask Our Team on WhatsApp</span>
               </a>
             </>
           ) : (
@@ -305,7 +305,7 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
                 className="flex-1 inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-full bg-forest text-soft-white text-sm font-semibold hover:bg-forest/90 transition-colors"
               >
                 <MessageCircle className="w-4 h-4" aria-hidden="true" />
-                <span>Ask Our Bengaluru Team on WhatsApp</span>
+                <span>Ask Our Team on WhatsApp</span>
               </a>
 
               <button
@@ -365,7 +365,7 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
           <ul className="pt-4 border-t border-charcoal/8 space-y-2 text-xs text-charcoal/70">
             <li className="flex items-center gap-2">
               <Check className="w-3.5 h-3.5 text-forest" aria-hidden="true" />
-              <span>Hand-inspected and potted cleanly in Bengaluru before delivery</span>
+              <span>Carefully inspected and thoughtfully potted before delivery</span>
             </li>
             <li className="flex items-center gap-2">
               <Check className="w-3.5 h-3.5 text-forest" aria-hidden="true" />
