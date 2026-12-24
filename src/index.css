@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+@theme {
+  /* IDEN Brand Colour Palette */
+  --color-ivory: #F5F1E9;
+  --color-warm-sand: #DED1C0;
+  --color-warm-beige: #DED1C0;
+  --color-forest: #294638;
+  --color-sage: #A6AE92;
+  --color-terracotta: #B47A55;
+  --color-charcoal: #25231F;
+  --color-soft-white: #FFFDF9;
+
+  /* IDEN Typography */
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-ivory);
+    color: var(--color-charcoal);
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
