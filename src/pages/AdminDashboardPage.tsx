@@ -1,11 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   BookOpen,
+  CloudUpload,
   EyeOff,
   ImagePlus,
+  LogOut,
   Package,
   Pencil,
   Plus,
+  RefreshCw,
   ShoppingBag,
   Trash2,
   Trees,
@@ -13,6 +16,8 @@ import {
   X,
 } from 'lucide-react';
 import { BalconyGardenAdminSection } from '../components/admin/BalconyGardenAdminSection';
+import { BotanicalImage } from '../components/ui/BotanicalImage';
+import { useAuth } from '../context/AuthContext';
 import { useStore } from '../context/StoreContext';
 import { IMAGES } from '../data/catalog';
 import type {
@@ -27,11 +32,14 @@ import type {
 import {
   formatINR,
   getProductGalleryImages,
+  isProductVisible,
   shouldShowProductPrice,
   slugify,
   SUBCATEGORIES_BY_MAIN,
 } from '../utils/catalog';
 import { optimizeUploadedImage, replaceMainGalleryImage } from '../utils/imageUpload';
+
+export type AdminTab = 'products' | 'balcony-gardens' | 'guides' | 'orders';
 
 const IMAGE_CHOICES = [
   { label: 'Indoor Living (Fiddle & Pothos)', value: IMAGES.heroLiving },
@@ -41,13 +49,20 @@ const IMAGE_CHOICES = [
   { label: 'Plant Care Essentials', value: IMAGES.plantCare },
 ];
 
-export function AdminDashboardPage() {
+export function AdminDashboardPage({ initialTab = 'products' }: { initialTab?: AdminTab }) {
+  const { user, signOutUser } = useAuth();
   const {
     products,
     balconyGardens,
     guides,
     orders,
     inquiries,
+    isCatalogLoading,
+    catalogSeeded,
+    catalogError,
+    isSeedingCatalog,
+    refreshCatalog,
+    seedCatalogToCloud,
     saveProduct,
     deleteProduct,
     saveGuide,
@@ -57,9 +72,12 @@ export function AdminDashboardPage() {
     navigate,
   } = useStore();
 
-  const [activeTab, setActiveTab] = useState<'products' | 'balcony-gardens' | 'guides' | 'orders'>(
-    'products'
-  );
+  const [activeTab, setActiveTab] = useState<AdminTab>(initialTab);
+  const [seedError, setSeedError] = useState('');
+
+  useEffect(() => {
+    setActiveTab(initialTab);
+  }, [initialTab]);
 
   // Product Editor State
   const [editingProductId, setEditingProductId] = useState<string | null>(null);
@@ -74,10 +92,13 @@ export function AdminDashboardPage() {
   const [pGalleryPresetToAdd, setPGalleryPresetToAdd] = useState<string>(IMAGES.indoorPlants);
   const [isUploadingProductMain, setIsUploadingProductMain] = useState(false);
   const [isUploadingProductGallery, setIsUploadingProductGallery] = useState(false);
+  const [isSavingProduct, setIsSavingProduct] = useState(false);
   const [pShortDesc, setPShortDesc] = useState('');
   const [pDesc, setPDesc] = useState('');
   const [pBestseller, setPBestseller] = useState(true);
   const [pShowPrice, setPShowPrice] = useState(true);
+  const [pHidden, setPHidden] = useState(false);
+  const [pDirty, setPDirty] = useState(false);
   const [pError, setPError] = useState('');
   const [pStatusMessage, setPStatusMessage] = useState('');
 
@@ -93,7 +114,50 @@ export function AdminDashboardPage() {
   const [gSoil, setGSoil] = useState('');
   const [gBengaluruTip, setGBengaluruTip] = useState('');
   const [gImage, setGImage] = useState<string>(IMAGES.indoorPlants);
+  const [isUploadingGuideImage, setIsUploadingGuideImage] = useState(false);
+  const [isSavingGuide, setIsSavingGuide] = useState(false);
+  const [gDirty, setGDirty] = useState(false);
   const [gError, setGError] = useState('');
+  const [gStatusMessage, setGStatusMessage] = useState('');
+
+  // Warn before closing/reloading tab if unsaved edits exist
+  useEffect(() => {
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (!pDirty && !gDirty) return;
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [pDirty, gDirty]);
+
+  const handleTabSwitch = (nextTab: AdminTab) => {
+    if (nextTab === activeTab) return;
+    setActiveTab(nextTab);
+    const pathMap: Record<AdminTab, string> = {
+      products: '/admin/products',
+      'balcony-gardens': '/admin/balcony-gardens',
+      guides: '/admin/guides',
+      orders: '/admin/orders',
+    };
+    window.history.replaceState({}, '', pathMap[nextTab]);
+  };
+
+  const handleSeedCatalog = async () => {
+    setSeedError('');
+    const res = await seedCatalogToCloud();
+    if (!res.ok) {
+      setSeedError(res.error ?? 'Could not initialize the cloud database.');
+    }
+  };
+
+  const handleLogout = async () => {
+    if ((pDirty || gDirty) && !window.confirm('You have unsaved changes. Sign out anyway?')) {
+      return;
+    }
+    await signOutUser();
+    navigate('/admin/login');
+  };
 
   const resetProductForm = () => {
     setEditingProductId(null);
@@ -110,11 +174,20 @@ export function AdminDashboardPage() {
     setPDesc('');
     setPBestseller(true);
     setPShowPrice(true);
+    setPHidden(false);
+    setPDirty(false);
     setPError('');
     setPStatusMessage('');
   };
 
   const loadProductForEdit = (product: Product) => {
+    if (
+      pDirty &&
+      editingProductId !== product.id &&
+      !window.confirm('Discard unsaved product edits and open another item?')
+    ) {
+      return;
+    }
     const gallery = getProductGalleryImages(product);
     setEditingProductId(product.id);
     setPName(product.name);
@@ -129,6 +202,8 @@ export function AdminDashboardPage() {
     setPDesc(product.description);
     setPBestseller(product.bestseller);
     setPShowPrice(shouldShowProductPrice(product));
+    setPHidden(!isProductVisible(product));
+    setPDirty(false);
     setPError('');
     setPStatusMessage(`Editing “${product.name}” — upload or edit fields below, then click Update Product.`);
   };
@@ -144,6 +219,7 @@ export function AdminDashboardPage() {
         setPGalleryImages((prev) => replaceMainGalleryImage(prev, previousMain, dataUrl));
         return dataUrl;
       });
+      setPDirty(true);
       setPStatusMessage(
         editingProductId
           ? 'New main product photo ready. Click “Update Product” to save this change.'
@@ -175,7 +251,8 @@ export function AdminDashboardPage() {
         }
         return next;
       });
-      setPStatusMessage(`Added ${uploaded.length} gallery photo(s).`);
+      setPDirty(true);
+      setPStatusMessage(`Added ${uploaded.length} gallery photo(s). Click save to persist.`);
     } catch (err) {
       setPError(
         err instanceof Error ? err.message : 'One or more gallery photos could not be read.'
@@ -186,10 +263,10 @@ export function AdminDashboardPage() {
     }
   };
 
-  const handleProductSubmit = (e: React.FormEvent) => {
+  const handleProductSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isUploadingProductMain || isUploadingProductGallery) {
-      setPError('Please wait a moment for your uploaded photo to finish processing.');
+    if (isUploadingProductMain || isUploadingProductGallery || isSavingProduct) {
+      setPError('Please wait a moment for the current upload or save to finish.');
       return;
     }
 
@@ -217,6 +294,7 @@ export function AdminDashboardPage() {
       description: pDesc.trim() || pShortDesc.trim(),
       price: Math.round(numericPrice),
       showPrice: pShowPrice,
+      hidden: pHidden,
       availability: pAvailability,
       image: pImage,
       imagePosition: mainPhotoChanged
@@ -233,18 +311,22 @@ export function AdminDashboardPage() {
       createdAt: existing?.createdAt ?? new Date().toISOString(),
     };
 
-    const persisted = saveProduct(nextProduct);
-    if (!persisted) {
-      setPError(
-        'Updated for this session, but browser storage is full. Try removing old uploaded gallery photos or using a smaller image.'
-      );
+    setIsSavingProduct(true);
+    setPError('');
+    setPStatusMessage('');
+    const result = await saveProduct(nextProduct);
+    setIsSavingProduct(false);
+
+    if (!result.ok) {
+      setPError(result.error ?? 'Failed to save product to the cloud database.');
       return;
     }
+
     resetProductForm();
     setPStatusMessage(
       existing
-        ? `Updated “${nextProduct.name}” in the catalogue.`
-        : `Published “${nextProduct.name}” to the catalogue.`
+        ? `Saved updates for “${nextProduct.name}” to the cloud database.`
+        : `Published “${nextProduct.name}” to the cloud database.`
     );
   };
 
@@ -260,10 +342,19 @@ export function AdminDashboardPage() {
     setGSoil('');
     setGBengaluruTip('');
     setGImage(IMAGES.indoorPlants);
+    setGDirty(false);
     setGError('');
+    setGStatusMessage('');
   };
 
   const loadGuideForEdit = (guide: PlantGuide) => {
+    if (
+      gDirty &&
+      editingGuideId !== guide.id &&
+      !window.confirm('Discard unsaved guide edits and open another guide?')
+    ) {
+      return;
+    }
     setEditingGuideId(guide.id);
     setGTitle(guide.title);
     setGBotanical(guide.botanicalName);
@@ -275,11 +366,34 @@ export function AdminDashboardPage() {
     setGSoil(guide.soil);
     setGBengaluruTip(guide.bengaluruTip);
     setGImage(guide.image);
+    setGDirty(false);
     setGError('');
+    setGStatusMessage(`Editing “${guide.title}”.`);
   };
 
-  const handleGuideSubmit = (e: React.FormEvent) => {
+  const handleGuideImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsUploadingGuideImage(true);
+    setGError('');
+    try {
+      const dataUrl = await optimizeUploadedImage(file);
+      setGImage(dataUrl);
+      setGDirty(true);
+      setGStatusMessage('Cover photo ready. Click save to publish it permanently.');
+    } catch (err) {
+      setGError(
+        err instanceof Error ? err.message : 'Could not process that image file.'
+      );
+    } finally {
+      setIsUploadingGuideImage(false);
+      e.target.value = '';
+    }
+  };
+
+  const handleGuideSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isUploadingGuideImage || isSavingGuide) return;
     if (!gTitle.trim() || !gSummary.trim() || !gSunlight.trim() || !gWatering.trim()) {
       setGError('Please fill in the title, summary, sunlight, and watering guidance.');
       return;
@@ -290,6 +404,7 @@ export function AdminDashboardPage() {
       id: existing ? existing.id : `guide-${Date.now()}`,
       slug: existing ? existing.slug : `${slugify(gTitle)}-${Date.now().toString().slice(-3)}`,
       title: gTitle.trim(),
+      commonName: existing?.commonName,
       botanicalName: gBotanical.trim() || 'Botanical Care Guide',
       summary: gSummary.trim(),
       sunlight: gSunlight.trim(),
@@ -304,18 +419,48 @@ export function AdminDashboardPage() {
       difficulty: gDifficulty,
       readTime: gReadTime.trim() || '4 min read',
       image: gImage,
+      imagePosition: gImage !== existing?.image ? 'center center' : existing?.imagePosition,
       relatedProductSlugs: existing?.relatedProductSlugs ?? [],
       updatedAt: new Date().toISOString(),
     };
 
-    saveGuide(nextGuide);
+    setIsSavingGuide(true);
+    setGError('');
+    setGStatusMessage('');
+    const result = await saveGuide(nextGuide);
+    setIsSavingGuide(false);
+    if (!result.ok) {
+      setGError(result.error ?? 'Failed to save guide to the cloud database.');
+      return;
+    }
     resetGuideForm();
+    setGStatusMessage(
+      existing
+        ? `Saved updates for “${nextGuide.title}” to the cloud database.`
+        : `Published “${nextGuide.title}” to the cloud database.`
+    );
+  };
+
+  const handleDeleteProduct = async (product: Product) => {
+    if (!window.confirm(`Delete “${product.name}” permanently from the database?`)) return;
+    const res = await deleteProduct(product.id);
+    if (!res.ok) {
+      setPError(res.error ?? 'Could not delete product.');
+    }
+  };
+
+  const handleDeleteGuide = async (guide: PlantGuide) => {
+    if (!window.confirm(`Delete “${guide.title}” permanently from the database?`)) return;
+    const res = await deleteGuide(guide.id);
+    if (!res.ok) {
+      setGError(res.error ?? 'Could not delete guide.');
+    }
   };
 
   return (
     <div className="max-w-[1320px] mx-auto px-5 sm:px-8 pt-10 pb-14 space-y-8">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
           <p className="text-xs font-semibold tracking-[0.14em] text-terracotta uppercase mb-1.5">
             IDEN Management Console
@@ -324,19 +469,81 @@ export function AdminDashboardPage() {
             Botanical CMS & Orders
           </h1>
           <p className="text-sm text-charcoal/70 mt-1.5">
-            Manage live products, Plant Journal encyclopedia entries, WhatsApp orders, and balcony
-            consultations.
+            Manage live products, Plant Journal guides, WhatsApp orders, and balcony inquiries.
+            {user?.email && (
+              <span className="ml-2 text-xs text-forest font-medium">
+                Signed in as {user.email}
+              </span>
+            )}
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => navigate('/shop')}
-          className="self-start md:self-auto px-5 py-2.5 rounded-full border border-charcoal/20 text-xs font-semibold text-charcoal hover:border-forest hover:text-forest transition-colors cursor-pointer"
-        >
-          View Live Storefront →
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5 self-start lg:self-auto">
+          <button
+            type="button"
+            disabled={isCatalogLoading}
+            onClick={() => void refreshCatalog()}
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-charcoal/20 text-xs font-semibold text-charcoal hover:border-forest hover:text-forest transition-colors cursor-pointer disabled:opacity-60"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${isCatalogLoading ? 'animate-spin' : ''}`} aria-hidden="true" />
+            <span>Reload Data</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate('/shop')}
+            className="px-4 py-2.5 rounded-full border border-charcoal/20 text-xs font-semibold text-charcoal hover:border-forest hover:text-forest transition-colors cursor-pointer"
+          >
+            View Live Storefront →
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleLogout()}
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-charcoal text-soft-white text-xs font-semibold hover:bg-terracotta transition-colors cursor-pointer"
+          >
+            <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Log Out</span>
+          </button>
+        </div>
       </div>
+
+      {/* Cloud Database Status / One-Time Migration Banner */}
+      {(catalogError || seedError) && (
+        <div
+          role="alert"
+          className="rounded-2xl bg-terracotta/10 border border-terracotta/25 px-5 py-4 text-xs font-medium text-terracotta"
+        >
+          {seedError || catalogError}
+        </div>
+      )}
+
+      {!isCatalogLoading && !catalogSeeded && (
+        <div className="rounded-3xl bg-forest/8 border border-forest/20 px-6 py-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <p className="text-sm font-semibold text-forest flex items-center gap-2">
+              <CloudUpload className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>One-Time Setup: Sync Your Catalog to the Cloud Database</span>
+            </p>
+            <p className="text-xs text-charcoal/75 max-w-2xl leading-relaxed">
+              Your existing {products.length} products, {balconyGardens.length} balcony gardens, and{' '}
+              {guides.length} guides (including any edits currently saved in this browser) are ready
+              to be saved permanently so updates persist across all devices and visitors.
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={isSeedingCatalog}
+            onClick={() => void handleSeedCatalog()}
+            className="shrink-0 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-forest text-soft-white text-xs font-semibold hover:bg-forest/90 transition-colors cursor-pointer disabled:opacity-60"
+          >
+            <CloudUpload className="w-4 h-4" aria-hidden="true" />
+            <span>
+              {isSeedingCatalog
+                ? 'Syncing Catalog to Database…'
+                : 'Sync Initial Catalog to Cloud Database'}
+            </span>
+          </button>
+        </div>
+      )}
 
       {/* Overview Metrics */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
@@ -369,7 +576,7 @@ export function AdminDashboardPage() {
           type="button"
           role="tab"
           aria-selected={activeTab === 'products'}
-          onClick={() => setActiveTab('products')}
+          onClick={() => handleTabSwitch('products')}
           className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
             activeTab === 'products'
               ? 'bg-forest text-soft-white'
@@ -384,7 +591,7 @@ export function AdminDashboardPage() {
           type="button"
           role="tab"
           aria-selected={activeTab === 'balcony-gardens'}
-          onClick={() => setActiveTab('balcony-gardens')}
+          onClick={() => handleTabSwitch('balcony-gardens')}
           className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
             activeTab === 'balcony-gardens'
               ? 'bg-forest text-soft-white'
@@ -399,7 +606,7 @@ export function AdminDashboardPage() {
           type="button"
           role="tab"
           aria-selected={activeTab === 'guides'}
-          onClick={() => setActiveTab('guides')}
+          onClick={() => handleTabSwitch('guides')}
           className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
             activeTab === 'guides'
               ? 'bg-forest text-soft-white'
@@ -414,7 +621,7 @@ export function AdminDashboardPage() {
           type="button"
           role="tab"
           aria-selected={activeTab === 'orders'}
-          onClick={() => setActiveTab('orders')}
+          onClick={() => handleTabSwitch('orders')}
           className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
             activeTab === 'orders'
               ? 'bg-forest text-soft-white'
@@ -434,7 +641,8 @@ export function AdminDashboardPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Add/Edit Product Form */}
           <form
-            onSubmit={handleProductSubmit}
+            onSubmit={(e) => void handleProductSubmit(e)}
+            onChange={() => setPDirty(true)}
             className="lg:col-span-5 bg-soft-white rounded-3xl border border-charcoal/8 p-6 space-y-4"
             noValidate
           >
@@ -474,7 +682,10 @@ export function AdminDashboardPage() {
                 type="text"
                 required
                 value={pName}
-                onChange={(e) => setPName(e.target.value)}
+                onChange={(e) => {
+                  setPName(e.target.value);
+                  setPDirty(true);
+                }}
                 placeholder="e.g. Rubber Plant in Sand Ceramic"
                 className="w-full px-3.5 py-2 rounded-xl bg-ivory border border-charcoal/15 text-sm text-charcoal focus:outline-none focus:border-forest"
               />
@@ -588,7 +799,7 @@ export function AdminDashboardPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
                 <div className="sm:col-span-4 aspect-[4/3] rounded-xl overflow-hidden bg-warm-beige/30 border border-charcoal/10">
-                  <img
+                  <BotanicalImage
                     src={pImage}
                     alt="Main product preview"
                     className="w-full h-full object-cover"
@@ -691,7 +902,7 @@ export function AdminDashboardPage() {
                       key={`${src.slice(0, 48)}-${idx}`}
                       className="relative w-16 h-16 rounded-xl overflow-hidden border border-charcoal/15 bg-ivory"
                     >
-                      <img src={src} alt={`Product gallery ${idx + 1}`} className="w-full h-full object-cover" />
+                      <BotanicalImage src={src} alt={`Product gallery ${idx + 1}`} className="w-full h-full object-cover" />
                       {pGalleryImages.length > 1 && (
                         <button
                           type="button"
@@ -773,7 +984,10 @@ export function AdminDashboardPage() {
                 role="switch"
                 aria-checked={pShowPrice}
                 aria-label="Show Price on Website"
-                onClick={() => setPShowPrice((prev) => !prev)}
+                onClick={() => {
+                  setPShowPrice((prev) => !prev);
+                  setPDirty(true);
+                }}
                 className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border border-transparent transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-forest focus-visible:ring-offset-2 focus-visible:ring-offset-ivory cursor-pointer ${
                   pShowPrice ? 'bg-forest' : 'bg-charcoal/25'
                 }`}
@@ -787,13 +1001,60 @@ export function AdminDashboardPage() {
               </button>
             </div>
 
+            <div className="flex items-center justify-between gap-4 rounded-2xl bg-ivory border border-charcoal/10 px-4 py-3">
+              <div className="min-w-0">
+                <label
+                  htmlFor="cms-p-hidden"
+                  className="block text-xs font-semibold text-charcoal cursor-pointer"
+                >
+                  Hide Product from Website
+                </label>
+                <p
+                  className={`text-[11px] mt-0.5 font-medium ${
+                    pHidden ? 'text-terracotta' : 'text-forest'
+                  }`}
+                >
+                  {pHidden
+                    ? 'Hidden completely on the public website (admin-only)'
+                    : 'Visible across shop, search, and product pages'}
+                </p>
+              </div>
+              <button
+                id="cms-p-hidden"
+                type="button"
+                role="switch"
+                aria-checked={pHidden}
+                aria-label="Hide Product from Website"
+                onClick={() => {
+                  setPHidden((prev) => !prev);
+                  setPDirty(true);
+                }}
+                className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border border-transparent transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-forest focus-visible:ring-offset-2 focus-visible:ring-offset-ivory cursor-pointer ${
+                  pHidden ? 'bg-terracotta' : 'bg-charcoal/25'
+                }`}
+              >
+                <span
+                  aria-hidden="true"
+                  className={`inline-block h-4.5 w-4.5 transform rounded-full bg-soft-white shadow-sm transition-transform ${
+                    pHidden ? 'translate-x-5.5' : 'translate-x-0.5'
+                  }`}
+                />
+              </button>
+            </div>
+
             <button
               type="submit"
-              disabled={isUploadingProductMain || isUploadingProductGallery}
+              disabled={isUploadingProductMain || isUploadingProductGallery || isSavingProduct}
               className="w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-full bg-forest text-soft-white text-sm font-semibold hover:bg-forest/90 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             >
               <Plus className="w-4 h-4" aria-hidden="true" />
-              <span>{editingProductId ? 'Update Product' : 'Publish to Catalogue'}</span>
+              <span>
+                {isSavingProduct
+                  ? 'Saving to Database…'
+                  : editingProductId
+                    ? 'Update Product'
+                    : 'Publish to Catalogue'}
+              </span>
             </button>
           </form>
 
@@ -807,13 +1068,16 @@ export function AdminDashboardPage() {
             <div className="divide-y divide-charcoal/8 max-h-[680px] overflow-y-auto">
               {products.map((product) => {
                 const priceVisible = shouldShowProductPrice(product);
+                const visibleOnSite = isProductVisible(product);
                 return (
                   <div
                     key={product.id}
-                    className="px-5 sm:px-6 py-4 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 sm:gap-4 hover:bg-ivory/50 transition-colors"
+                    className={`px-5 sm:px-6 py-4 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 sm:gap-4 hover:bg-ivory/50 transition-colors ${
+                      visibleOnSite ? '' : 'opacity-80 bg-ivory/40'
+                    }`}
                   >
                     <div className="w-11 h-11 rounded-xl overflow-hidden bg-warm-beige/30 border border-charcoal/10 shrink-0">
-                      <img
+                      <BotanicalImage
                         src={product.image}
                         alt={product.name}
                         className="w-full h-full object-cover"
@@ -825,6 +1089,15 @@ export function AdminDashboardPage() {
                         <span>{product.subCategory}</span>
                         <span aria-hidden="true">·</span>
                         <span className="font-medium text-forest">{product.availability}</span>
+                        {!visibleOnSite && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span className="inline-flex items-center gap-1 font-semibold text-charcoal">
+                              <EyeOff className="w-3 h-3" aria-hidden="true" />
+                              <span>Hidden from website</span>
+                            </span>
+                          </>
+                        )}
                         {!priceVisible && (
                           <>
                             <span aria-hidden="true">·</span>
@@ -857,7 +1130,7 @@ export function AdminDashboardPage() {
                         </button>
                         <button
                           type="button"
-                          onClick={() => deleteProduct(product.id)}
+                          onClick={() => void handleDeleteProduct(product)}
                           aria-label={`Delete ${product.name}`}
                           className="w-9 h-9 rounded-full bg-ivory hover:bg-terracotta/15 hover:text-terracotta flex items-center justify-center text-charcoal/70 cursor-pointer"
                         >
@@ -877,7 +1150,8 @@ export function AdminDashboardPage() {
       {activeTab === 'guides' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <form
-            onSubmit={handleGuideSubmit}
+            onSubmit={(e) => void handleGuideSubmit(e)}
+            onChange={() => setGDirty(true)}
             className="lg:col-span-5 bg-soft-white rounded-3xl border border-charcoal/8 p-6 space-y-4"
             noValidate
           >
@@ -899,6 +1173,12 @@ export function AdminDashboardPage() {
             {gError && (
               <p role="alert" className="text-xs font-medium text-terracotta bg-terracotta/10 px-3.5 py-2.5 rounded-xl">
                 {gError}
+              </p>
+            )}
+
+            {gStatusMessage && !gError && (
+              <p role="status" className="text-xs font-medium text-forest bg-forest/8 px-3.5 py-2.5 rounded-xl">
+                {gStatusMessage}
               </p>
             )}
 
@@ -1021,44 +1301,77 @@ export function AdminDashboardPage() {
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label htmlFor="cms-g-read" className="block text-xs font-semibold text-charcoal mb-1">
-                  Read Time
-                </label>
-                <input
-                  id="cms-g-read"
-                  type="text"
-                  value={gReadTime}
-                  onChange={(e) => setGReadTime(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl bg-ivory border border-charcoal/15 text-xs text-charcoal"
-                />
+            <div className="space-y-3">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="cms-g-read" className="block text-xs font-semibold text-charcoal mb-1">
+                    Read Time
+                  </label>
+                  <input
+                    id="cms-g-read"
+                    type="text"
+                    value={gReadTime}
+                    onChange={(e) => {
+                      setGReadTime(e.target.value);
+                      setGDirty(true);
+                    }}
+                    className="w-full px-3.5 py-2 rounded-xl bg-ivory border border-charcoal/15 text-xs text-charcoal"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="cms-g-img" className="block text-xs font-semibold text-charcoal mb-1">
+                    Cover Photograph
+                  </label>
+                  <select
+                    id="cms-g-img"
+                    value={IMAGE_CHOICES.some((img) => img.value === gImage) ? gImage : ''}
+                    onChange={(e) => {
+                      if (!e.target.value) return;
+                      setGImage(e.target.value);
+                      setGDirty(true);
+                    }}
+                    className="w-full px-3 py-2 rounded-xl bg-ivory border border-charcoal/15 text-xs font-medium text-charcoal"
+                  >
+                    <option value="">Custom uploaded photo</option>
+                    {IMAGE_CHOICES.map((img) => (
+                      <option key={img.value} value={img.value}>
+                        {img.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
-              <div>
-                <label htmlFor="cms-g-img" className="block text-xs font-semibold text-charcoal mb-1">
-                  Cover Photograph
+              <div className="flex items-center gap-3">
+                <div className="w-16 h-12 rounded-xl overflow-hidden bg-warm-beige/30 border border-charcoal/10 shrink-0">
+                  <BotanicalImage src={gImage} alt="Guide cover preview" className="w-full h-full object-cover" />
+                </div>
+                <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-charcoal/15 bg-ivory hover:border-forest text-xs font-semibold text-charcoal cursor-pointer transition-colors">
+                  <Upload className="w-3.5 h-3.5 text-forest" aria-hidden="true" />
+                  <span>{isUploadingGuideImage ? 'Processing…' : 'Upload Cover Photo'}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    disabled={isUploadingGuideImage}
+                    onChange={handleGuideImageUpload}
+                    className="sr-only"
+                  />
                 </label>
-                <select
-                  id="cms-g-img"
-                  value={gImage}
-                  onChange={(e) => setGImage(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-ivory border border-charcoal/15 text-xs font-medium text-charcoal"
-                >
-                  {IMAGE_CHOICES.map((img) => (
-                    <option key={img.value} value={img.value}>
-                      {img.label}
-                    </option>
-                  ))}
-                </select>
               </div>
             </div>
 
             <button
               type="submit"
-              className="w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-full bg-forest text-soft-white text-sm font-semibold hover:bg-forest/90 transition-colors cursor-pointer"
+              disabled={isUploadingGuideImage || isSavingGuide}
+              className="w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-full bg-forest text-soft-white text-sm font-semibold hover:bg-forest/90 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             >
               <Plus className="w-4 h-4" aria-hidden="true" />
-              <span>{editingGuideId ? 'Update Guide' : 'Publish to Plant Journal'}</span>
+              <span>
+                {isSavingGuide
+                  ? 'Saving to Database…'
+                  : editingGuideId
+                    ? 'Update Guide'
+                    : 'Publish to Plant Journal'}
+              </span>
             </button>
           </form>
 
@@ -1091,7 +1404,7 @@ export function AdminDashboardPage() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => deleteGuide(guide.id)}
+                      onClick={() => void handleDeleteGuide(guide)}
                       aria-label={`Delete ${guide.title}`}
                       className="w-9 h-9 rounded-full bg-ivory hover:bg-terracotta/15 hover:text-terracotta flex items-center justify-center text-charcoal/70 cursor-pointer"
                     >
@@ -1140,7 +1453,7 @@ export function AdminDashboardPage() {
                           aria-label={`Status for order ${order.orderNumber}`}
                           value={order.status}
                           onChange={(e) =>
-                            updateOrderStatus(order.id, e.target.value as WhatsAppOrder['status'])
+                            void updateOrderStatus(order.id, e.target.value as WhatsAppOrder['status'])
                           }
                           className="mt-1 px-2.5 py-1 rounded-lg bg-ivory border border-charcoal/15 text-xs font-medium text-charcoal"
                         >
@@ -1191,7 +1504,7 @@ export function AdminDashboardPage() {
                         aria-label={`Status for inquiry from ${inq.customerName}`}
                         value={inq.status}
                         onChange={(e) =>
-                          updateInquiryStatus(inq.id, e.target.value as BalconyInquiry['status'])
+                          void updateInquiryStatus(inq.id, e.target.value as BalconyInquiry['status'])
                         }
                         className="px-2.5 py-1 rounded-lg bg-ivory border border-charcoal/15 text-xs font-medium text-charcoal"
                       >

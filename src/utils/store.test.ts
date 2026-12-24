@@ -273,3 +273,30 @@ test('resolveCartLines excludes products whose price is hidden', () => {
   assert.equal(resolveCartLines(cart, hiddenProducts).length, 0);
   assert.equal(resolveCartLines(cart, INITIAL_PRODUCTS).length, 1);
 });
+
+test('isProductVisible excludes hidden products from public catalog, search, and cart while keeping includeHidden for admin', async () => {
+  const { isProductVisible } = await import('./catalog');
+  assert.equal(isProductVisible({}), true);
+  assert.equal(isProductVisible({ hidden: false }), true);
+  assert.equal(isProductVisible({ hidden: true }), false);
+
+  const fiddle = INITIAL_PRODUCTS.find((p) => p.id === 'prod-fiddle-leaf-fig')!;
+  const withHidden = INITIAL_PRODUCTS.map((p) =>
+    p.id === fiddle.id ? { ...p, hidden: true } : p
+  );
+
+  const publicList = filterAndSortProducts(withHidden, {});
+  assert.equal(publicList.length, INITIAL_PRODUCTS.length - 1);
+  assert.ok(!publicList.some((p) => p.id === fiddle.id));
+
+  const searchResult = filterAndSortProducts(withHidden, { query: fiddle.name });
+  assert.equal(searchResult.length, 0);
+
+  const adminList = filterAndSortProducts(withHidden, { includeHidden: true });
+  assert.equal(adminList.length, INITIAL_PRODUCTS.length);
+  assert.ok(adminList.some((p) => p.id === fiddle.id));
+
+  const cart = addOrIncrementCartItem([], fiddle, undefined, 1);
+  assert.equal(resolveCartLines(cart, withHidden).length, 0);
+});
+

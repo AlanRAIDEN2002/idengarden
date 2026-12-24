@@ -7,6 +7,7 @@ export interface CatalogFilterOptions {
   query?: string;
   sortBy?: 'featured' | 'price-asc' | 'price-desc' | 'name-asc';
   onlyInStock?: boolean;
+  includeHidden?: boolean;
 }
 
 export function formatINR(amount: number): string {
@@ -23,6 +24,14 @@ export function formatINR(amount: number): string {
  */
 export function shouldShowProductPrice(product: Pick<Product, 'showPrice'>): boolean {
   return product.showPrice !== false;
+}
+
+/**
+ * Returns whether a product should be visible on the public website.
+ * Defaults to true for existing records where hidden is omitted.
+ */
+export function isProductVisible(product: Pick<Product, 'hidden'>): boolean {
+  return product.hidden !== true;
 }
 
 export function getProductGalleryImages(
@@ -86,6 +95,10 @@ export function filterAndSortProducts(
   const normalizedQuery = (options.query ?? '').trim().toLowerCase();
 
   const filtered = products.filter((product) => {
+    if (!options.includeHidden && !isProductVisible(product)) {
+      return false;
+    }
+
     if (options.mainCategory && options.mainCategory !== 'all') {
       if (product.mainCategory !== options.mainCategory) return false;
     }

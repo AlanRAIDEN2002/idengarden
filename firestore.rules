@@ -1,0 +1,371 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -----------------------------------------------------------------------
+    // Global Helpers
+    // -----------------------------------------------------------------------
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidSlug(slug) {
+      return slug is string && slug.size() >= 1 && slug.size() <= 160 && slug.matches('^[a-z0-9\\-]+$');
+    }
+
+    function isValidImageRef(url) {
+      return url is string && url.size() >= 1 && url.size() <= 2000 && (
+        url.matches('^/[^/].*') ||
+        url.matches('^https://.*') ||
+        url.matches('^media://[a-zA-Z0-9_\\-]+$')
+      );
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerified() && request.auth.token.email == 'alansarang20@gmail.com';
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        isBootstrappedAdmin() ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // -----------------------------------------------------------------------
+    // Entity Validation Blueprints
+    // -----------------------------------------------------------------------
+    function isValidAdminUser(data, uid) {
+      return data.keys().hasAll(['uid', 'email', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'role', 'createdAt']) &&
+        data.uid == uid &&
+        isValidId(data.uid) &&
+        isValidString(data.email, 3, 254) &&
+        data.role == 'admin' &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidProduct(data, productId) {
+      return data.keys().hasAll([
+        'id', 'slug', 'name', 'mainCategory', 'subCategory',
+        'shortDescription', 'description', 'price', 'showPrice', 'hidden',
+        'availability', 'image', 'featured', 'bestseller',
+        'lifestyleTags', 'variants', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'slug', 'name', 'botanicalName', 'mainCategory', 'subCategory',
+        'shortDescription', 'description', 'price', 'showPrice', 'hidden',
+        'availability', 'image', 'images', 'imagePosition', 'imageClass',
+        'featured', 'bestseller', 'lifestyleTags', 'dimensions', 'variants',
+        'care', 'createdAt', 'updatedAt'
+      ]) &&
+      data.id == productId &&
+      isValidId(data.id) &&
+      isValidSlug(data.slug) &&
+      isValidString(data.name, 1, 180) &&
+      (!('botanicalName' in data) || isValidString(data.botanicalName, 0, 180)) &&
+      data.mainCategory in ['plants', 'balcony-collections', 'pots-and-planters', 'plant-care'] &&
+      isValidString(data.subCategory, 1, 80) &&
+      isValidString(data.shortDescription, 1, 500) &&
+      isValidString(data.description, 1, 5000) &&
+      data.price is number && data.price >= 0 && data.price <= 10000000 &&
+      data.showPrice is bool &&
+      data.hidden is bool &&
+      (data.showPrice == true || data.price == 0) &&
+      data.availability in ['In Stock', 'Made to Order', 'Limited Stock', 'Out of Stock'] &&
+      isValidImageRef(data.image) &&
+      (!('images' in data) || (data.images is list && data.images.size() <= 16 && (data.images.size() == 0 || isValidImageRef(data.images[0])))) &&
+      (!('imagePosition' in data) || isValidString(data.imagePosition, 0, 60)) &&
+      (!('imageClass' in data) || isValidString(data.imageClass, 0, 120)) &&
+      data.featured is bool &&
+      data.bestseller is bool &&
+      (data.lifestyleTags is list && data.lifestyleTags.size() <= 10 && (data.lifestyleTags.size() == 0 || data.lifestyleTags[0] is string)) &&
+      (!('dimensions' in data) || isValidString(data.dimensions, 0, 240)) &&
+      (data.variants is list && data.variants.size() >= 1 && data.variants.size() <= 20 && data.variants[0] is map) &&
+      (!('care' in data) || data.care is map) &&
+      isValidString(data.createdAt, 1, 64) &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidPrivatePricing(data, productId) {
+      return data.keys().hasAll(['productId', 'price', 'updatedAt']) &&
+        data.keys().hasOnly(['productId', 'price', 'updatedAt']) &&
+        data.productId == productId &&
+        isValidId(data.productId) &&
+        data.price is number && data.price >= 0 && data.price <= 10000000 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidBalconyGarden(data, gardenId) {
+      return data.keys().hasAll([
+        'id', 'slug', 'name', 'categoryLabel', 'shortDescription',
+        'startingPrice', 'balconySize', 'plantCount', 'sunlightRequirement',
+        'maintenanceDifficulty', 'availability', 'status', 'mainImage',
+        'galleryImages', 'packageOptions', 'about', 'plantAllocations',
+        'potsAndPlanters', 'growingMaterials', 'accessories',
+        'installationAndSetup', 'careGuide', 'suitability',
+        'relatedGardenSlugs', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'slug', 'name', 'categoryLabel', 'shortDescription',
+        'startingPrice', 'balconySize', 'plantCount', 'sunlightRequirement',
+        'maintenanceDifficulty', 'availability', 'status', 'mainImage',
+        'mainImagePosition', 'mainImageClass', 'galleryImages',
+        'packageOptions', 'about', 'plantAllocations', 'potsAndPlanters',
+        'growingMaterials', 'accessories', 'installationAndSetup',
+        'careGuide', 'suitability', 'relatedGardenSlugs', 'createdAt', 'updatedAt'
+      ]) &&
+      data.id == gardenId &&
+      isValidId(data.id) &&
+      isValidSlug(data.slug) &&
+      isValidString(data.name, 1, 180) &&
+      isValidString(data.categoryLabel, 1, 120) &&
+      isValidString(data.shortDescription, 1, 600) &&
+      data.startingPrice is number && data.startingPrice >= 0 && data.startingPrice <= 10000000 &&
+      isValidString(data.balconySize, 0, 120) &&
+      data.plantCount is number && data.plantCount >= 0 && data.plantCount <= 500 &&
+      isValidString(data.sunlightRequirement, 0, 180) &&
+      data.maintenanceDifficulty in ['Easy', 'Moderate', 'Advanced'] &&
+      data.availability in ['In Stock', 'Made to Order', 'Limited Stock', 'Out of Stock'] &&
+      data.status in ['Published', 'Draft', 'Archived'] &&
+      isValidImageRef(data.mainImage) &&
+      (!('mainImagePosition' in data) || isValidString(data.mainImagePosition, 0, 60)) &&
+      (!('mainImageClass' in data) || isValidString(data.mainImageClass, 0, 120)) &&
+      (data.galleryImages is list && data.galleryImages.size() <= 16 && (data.galleryImages.size() == 0 || isValidImageRef(data.galleryImages[0]))) &&
+      (data.packageOptions is list && data.packageOptions.size() <= 15 && (data.packageOptions.size() == 0 || data.packageOptions[0] is map)) &&
+      data.about is map &&
+      (data.plantAllocations is list && data.plantAllocations.size() <= 40 && (data.plantAllocations.size() == 0 || data.plantAllocations[0] is map)) &&
+      (data.potsAndPlanters is list && data.potsAndPlanters.size() <= 30 && (data.potsAndPlanters.size() == 0 || data.potsAndPlanters[0] is map)) &&
+      (data.growingMaterials is list && data.growingMaterials.size() <= 30 && (data.growingMaterials.size() == 0 || data.growingMaterials[0] is map)) &&
+      (data.accessories is list && data.accessories.size() <= 30 && (data.accessories.size() == 0 || data.accessories[0] is map)) &&
+      (data.installationAndSetup is list && data.installationAndSetup.size() <= 30 && (data.installationAndSetup.size() == 0 || data.installationAndSetup[0] is map)) &&
+      data.careGuide is map &&
+      data.suitability is map &&
+      (data.relatedGardenSlugs is list && data.relatedGardenSlugs.size() <= 12 && (data.relatedGardenSlugs.size() == 0 || data.relatedGardenSlugs[0] is string)) &&
+      isValidString(data.createdAt, 1, 64) &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidPlantGuide(data, guideId) {
+      return data.keys().hasAll([
+        'id', 'slug', 'title', 'botanicalName', 'summary',
+        'sunlight', 'watering', 'soil', 'humidityAndClimate',
+        'bengaluruTip', 'difficulty', 'readTime', 'image',
+        'relatedProductSlugs', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'slug', 'title', 'commonName', 'botanicalName', 'summary',
+        'sunlight', 'watering', 'soil', 'humidityAndClimate',
+        'bengaluruTip', 'difficulty', 'readTime', 'image',
+        'imagePosition', 'relatedProductSlugs', 'updatedAt'
+      ]) &&
+      data.id == guideId &&
+      isValidId(data.id) &&
+      isValidSlug(data.slug) &&
+      isValidString(data.title, 1, 200) &&
+      (!('commonName' in data) || isValidString(data.commonName, 0, 160)) &&
+      isValidString(data.botanicalName, 1, 180) &&
+      isValidString(data.summary, 1, 800) &&
+      isValidString(data.sunlight, 1, 1000) &&
+      isValidString(data.watering, 1, 1000) &&
+      isValidString(data.soil, 1, 1000) &&
+      isValidString(data.humidityAndClimate, 0, 1000) &&
+      isValidString(data.bengaluruTip, 0, 1000) &&
+      data.difficulty in ['Beginner Friendly', 'Easy', 'Moderate'] &&
+      isValidString(data.readTime, 1, 40) &&
+      isValidImageRef(data.image) &&
+      (!('imagePosition' in data) || isValidString(data.imagePosition, 0, 60)) &&
+      (data.relatedProductSlugs is list && data.relatedProductSlugs.size() <= 20 && (data.relatedProductSlugs.size() == 0 || data.relatedProductSlugs[0] is string)) &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidMediaAsset(data, assetId) {
+      return data.keys().hasAll(['id', 'contentType', 'dataUrl', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'contentType', 'dataUrl', 'createdAt']) &&
+        data.id == assetId &&
+        isValidId(data.id) &&
+        data.contentType in ['image/jpeg', 'image/webp', 'image/png'] &&
+        data.dataUrl is string &&
+        data.dataUrl.size() >= 20 &&
+        data.dataUrl.size() <= 450000 &&
+        data.dataUrl.matches('^data:image/(jpeg|webp|png);base64,.*') &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidOrder(data, orderId) {
+      return data.keys().hasAll([
+        'id', 'orderNumber', 'customerName', 'phone', 'locality',
+        'address', 'notes', 'items', 'subtotal', 'status', 'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'orderNumber', 'customerName', 'phone', 'locality',
+        'address', 'notes', 'items', 'subtotal', 'status', 'createdAt'
+      ]) &&
+      data.id == orderId &&
+      isValidId(data.id) &&
+      isValidString(data.orderNumber, 1, 40) &&
+      isValidString(data.customerName, 1, 140) &&
+      isValidString(data.phone, 6, 32) &&
+      isValidString(data.locality, 1, 160) &&
+      isValidString(data.address, 1, 600) &&
+      isValidString(data.notes, 0, 1000) &&
+      (data.items is list && data.items.size() >= 1 && data.items.size() <= 50 && data.items[0] is map) &&
+      data.subtotal is number && data.subtotal >= 0 && data.subtotal <= 50000000 &&
+      data.status in ['New', 'Confirmed', 'Scheduled', 'Completed'] &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidInquiry(data, inquiryId) {
+      return data.keys().hasAll([
+        'id', 'customerName', 'phone', 'locality', 'balconySize',
+        'sunlightExposure', 'preferredCollection', 'notes', 'status', 'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'customerName', 'phone', 'locality', 'balconySize',
+        'sunlightExposure', 'preferredCollection', 'notes', 'status', 'createdAt'
+      ]) &&
+      data.id == inquiryId &&
+      isValidId(data.id) &&
+      isValidString(data.customerName, 1, 140) &&
+      isValidString(data.phone, 6, 32) &&
+      isValidString(data.locality, 1, 160) &&
+      isValidString(data.balconySize, 1, 120) &&
+      data.sunlightExposure in [
+        'Morning Sun (East)',
+        'Afternoon Sun (West)',
+        'Bright Indirect (North/Shaded)',
+        'Full Sun (South/Open)'
+      ] &&
+      isValidString(data.preferredCollection, 1, 160) &&
+      isValidString(data.notes, 0, 1500) &&
+      data.status in ['New', 'Contacted', 'Site Visit Scheduled', 'Completed'] &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidStoreMeta(data) {
+      return data.keys().hasAll(['seeded', 'seededAt', 'seededBy']) &&
+        data.keys().hasOnly(['seeded', 'seededAt', 'seededBy']) &&
+        data.seeded is bool &&
+        data.seededAt is timestamp &&
+        isValidString(data.seededBy, 1, 128);
+    }
+
+    // -----------------------------------------------------------------------
+    // Collection Rules
+    // -----------------------------------------------------------------------
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && isVerified() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(uid) && isValidAdminUser(incoming(), uid) && incoming().createdAt == request.time && isAdmin();
+      allow update: if isValidId(uid) && isValidAdminUser(incoming(), uid) && incoming().createdAt == existing().createdAt && isAdmin();
+      allow delete: if isValidId(uid) && isAdmin() && request.auth.uid != uid;
+    }
+
+    match /products/{productId} {
+      allow get: if isValidId(productId) && (existing().hidden == false || isAdmin());
+      allow list: if existing().hidden == false || isAdmin();
+      allow create: if isValidId(productId) && isValidProduct(incoming(), productId) && incoming().updatedAt == request.time && isAdmin();
+      allow update: if isValidId(productId) && isValidProduct(incoming(), productId) && incoming().updatedAt == request.time && incoming().id == existing().id && incoming().createdAt == existing().createdAt && isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+        'slug', 'name', 'botanicalName', 'mainCategory', 'subCategory',
+        'shortDescription', 'description', 'price', 'showPrice', 'hidden',
+        'availability', 'image', 'images', 'imagePosition', 'imageClass',
+        'featured', 'bestseller', 'lifestyleTags', 'dimensions', 'variants',
+        'care', 'updatedAt'
+      ]);
+      allow delete: if isValidId(productId) && isAdmin();
+    }
+
+    match /product_pricing/{productId} {
+      allow get: if isValidId(productId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(productId) && isValidPrivatePricing(incoming(), productId) && incoming().updatedAt == request.time && isAdmin();
+      allow update: if isValidId(productId) && isValidPrivatePricing(incoming(), productId) && incoming().updatedAt == request.time && incoming().productId == existing().productId && isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['price', 'updatedAt']);
+      allow delete: if isValidId(productId) && isAdmin();
+    }
+
+    match /balcony_gardens/{gardenId} {
+      allow get: if isValidId(gardenId) && (existing().status == 'Published' || isAdmin());
+      allow list: if existing().status == 'Published' || isAdmin();
+      allow create: if isValidId(gardenId) && isValidBalconyGarden(incoming(), gardenId) && incoming().updatedAt == request.time && isAdmin();
+      allow update: if isValidId(gardenId) && isValidBalconyGarden(incoming(), gardenId) && incoming().updatedAt == request.time && incoming().id == existing().id && incoming().createdAt == existing().createdAt && isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+        'slug', 'name', 'categoryLabel', 'shortDescription', 'startingPrice',
+        'balconySize', 'plantCount', 'sunlightRequirement', 'maintenanceDifficulty',
+        'availability', 'status', 'mainImage', 'mainImagePosition', 'mainImageClass',
+        'galleryImages', 'packageOptions', 'about', 'plantAllocations',
+        'potsAndPlanters', 'growingMaterials', 'accessories', 'installationAndSetup',
+        'careGuide', 'suitability', 'relatedGardenSlugs', 'updatedAt'
+      ]);
+      allow delete: if isValidId(gardenId) && isAdmin();
+    }
+
+    match /plant_guides/{guideId} {
+      allow get: if isValidId(guideId);
+      allow list: if true;
+      allow create: if isValidId(guideId) && isValidPlantGuide(incoming(), guideId) && incoming().updatedAt == request.time && isAdmin();
+      allow update: if isValidId(guideId) && isValidPlantGuide(incoming(), guideId) && incoming().updatedAt == request.time && incoming().id == existing().id && isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+        'slug', 'title', 'commonName', 'botanicalName', 'summary',
+        'sunlight', 'watering', 'soil', 'humidityAndClimate',
+        'bengaluruTip', 'difficulty', 'readTime', 'image',
+        'imagePosition', 'relatedProductSlugs', 'updatedAt'
+      ]);
+      allow delete: if isValidId(guideId) && isAdmin();
+    }
+
+    match /media_assets/{assetId} {
+      allow get: if isValidId(assetId);
+      allow list: if isAdmin();
+      allow create: if isValidId(assetId) && isValidMediaAsset(incoming(), assetId) && incoming().createdAt == request.time && isAdmin();
+      allow update: if isValidId(assetId) && isValidMediaAsset(incoming(), assetId) && incoming().createdAt == existing().createdAt && isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['contentType', 'dataUrl']);
+      allow delete: if isValidId(assetId) && isAdmin();
+    }
+
+    match /orders/{orderId} {
+      allow get: if isValidId(orderId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(orderId) && isValidOrder(incoming(), orderId) && incoming().status == 'New' && incoming().createdAt == request.time;
+      allow update: if isValidId(orderId) && isValidOrder(incoming(), orderId) && incoming().id == existing().id && incoming().createdAt == existing().createdAt && isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if isValidId(orderId) && isAdmin();
+    }
+
+    match /inquiries/{inquiryId} {
+      allow get: if isValidId(inquiryId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(inquiryId) && isValidInquiry(incoming(), inquiryId) && incoming().status == 'New' && incoming().createdAt == request.time;
+      allow update: if isValidId(inquiryId) && isValidInquiry(incoming(), inquiryId) && incoming().id == existing().id && incoming().createdAt == existing().createdAt && isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if isValidId(inquiryId) && isAdmin();
+    }
+
+    match /store_meta/{docId} {
+      allow get: if isValidId(docId) && (docId == 'catalog_seed' || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(docId) && isValidStoreMeta(incoming()) && incoming().seededAt == request.time && incoming().seededBy == request.auth.uid && isAdmin();
+      allow update: if isValidId(docId) && isValidStoreMeta(incoming()) && incoming().seededAt == request.time && incoming().seededBy == request.auth.uid && isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['seeded', 'seededAt', 'seededBy']);
+      allow delete: if false;
+    }
+  }
+}

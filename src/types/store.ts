@@ -58,6 +58,7 @@ export interface Product {
   description: string;
   price: number;
   showPrice?: boolean;
+  hidden?: boolean;
   availability: AvailabilityStatus;
   image: string;
   images?: string[];

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ArrowLeft, Droplets, Leaf, Search, Sprout, Sun, Wind } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
-import { filterPlantGuides } from '../utils/catalog';
+import { filterPlantGuides, isProductVisible } from '../utils/catalog';
 import { BotanicalImage } from '../components/ui/BotanicalImage';
 import { ProductCard } from '../components/ui/ProductCard';
 
@@ -22,8 +22,8 @@ export function PlantJournalPage({ activeSlug }: PlantJournalPageProps) {
   );
 
   if (activeGuide) {
-    const relatedProducts = products.filter((p) =>
-      activeGuide.relatedProductSlugs.includes(p.slug)
+    const relatedProducts = products.filter(
+      (p) => isProductVisible(p) && activeGuide.relatedProductSlugs.includes(p.slug)
     );
 
     return (

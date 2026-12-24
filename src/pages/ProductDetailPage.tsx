@@ -18,6 +18,7 @@ import {
   formatINR,
   getMainCategoryLabel,
   getProductGalleryImages,
+  isProductVisible,
   shouldShowProductPrice,
 } from '../utils/catalog';
 import { BotanicalImage } from '../components/ui/BotanicalImage';
@@ -29,7 +30,7 @@ interface ProductDetailPageProps {
 
 export function ProductDetailPage({ slug }: ProductDetailPageProps) {
   const { products, guides, navigate, addToCart, wishlist, toggleWishlist } = useStore();
-  const product = products.find((p) => p.slug === slug);
+  const product = products.find((p) => p.slug === slug && isProductVisible(p));
 
   const [selectedVariantId, setSelectedVariantId] = useState<string>(
     product?.variants[0]?.id ?? 'default'
@@ -65,7 +66,12 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
   const showPrice = shouldShowProductPrice(product);
 
   const relatedProducts = products
-    .filter((p) => p.id !== product.id && p.mainCategory === product.mainCategory)
+    .filter(
+      (p) =>
+        p.id !== product.id &&
+        isProductVisible(p) &&
+        p.mainCategory === product.mainCategory
+    )
     .slice(0, 4);
 
   const relatedGuide = guides.find((g) => g.relatedProductSlugs.includes(product.slug));

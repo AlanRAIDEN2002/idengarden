@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { MotionConfig } from 'motion/react';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { StoreProvider, useStore } from './context/StoreContext';
+import { isProductVisible } from './utils/catalog';
 import { Header } from './components/layout/Header';
 import { Footer } from './components/layout/Footer';
 import { CartDrawer } from './components/layout/CartDrawer';
@@ -13,7 +15,74 @@ import { BalconyGardensPage } from './pages/BalconyGardensPage';
 import { BalconyGardenDetailPage } from './pages/BalconyGardenDetailPage';
 import { PlantJournalPage } from './pages/PlantJournalPage';
 import { AboutPage, ContactPage } from './pages/AboutContactPages';
-import { AdminDashboardPage } from './pages/AdminDashboardPage';
+import { AdminDashboardPage, type AdminTab } from './pages/AdminDashboardPage';
+import { AdminLoginPage } from './pages/AdminLoginPage';
+
+function getAdminTabFromPath(pathname: string): AdminTab {
+  if (pathname.startsWith('/admin/balcony-gardens')) return 'balcony-gardens';
+  if (pathname.startsWith('/admin/guides')) return 'guides';
+  if (pathname.startsWith('/admin/orders')) return 'orders';
+  return 'products';
+}
+
+function AdminRouteGuard({ pathname }: { pathname: string }) {
+  const { user, authReady, adminChecked, isAdmin } = useAuth();
+  const { navigate } = useStore();
+  const isLoginRoute = pathname === '/admin/login' || pathname.startsWith('/admin/login/');
+
+  useEffect(() => {
+    if (!authReady) return;
+    if (user && !adminChecked) return;
+
+    if (isLoginRoute && isAdmin) {
+      window.history.replaceState({}, '', '/admin');
+      navigate('/admin');
+      return;
+    }
+
+    if (!isLoginRoute && !user) {
+      window.history.replaceState({}, '', '/admin/login');
+      document.title = 'Administrator Sign In | IDEN';
+    } else if (user && !isAdmin) {
+      document.title = 'Access Restricted | IDEN';
+    } else if (isLoginRoute) {
+      document.title = 'Administrator Sign In | IDEN';
+    }
+  }, [authReady, adminChecked, isAdmin, isLoginRoute, user, navigate]);
+
+  if (!authReady || (user && !adminChecked)) {
+    return (
+      <div className="min-h-[70vh] flex items-center justify-center px-5">
+        <div className="text-center space-y-3">
+          <div className="w-8 h-8 rounded-full border-2 border-forest/25 border-t-forest animate-spin mx-auto" />
+          <p className="text-sm font-medium text-charcoal/70">Verifying administrator session…</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (isLoginRoute) {
+    if (user && !isAdmin) return <AdminLoginPage deniedOnly />;
+    if (isAdmin) {
+      return (
+        <div className="min-h-[70vh] flex items-center justify-center px-5">
+          <p className="text-sm font-medium text-charcoal/70">Redirecting to Admin Console…</p>
+        </div>
+      );
+    }
+    return <AdminLoginPage />;
+  }
+
+  if (!user) {
+    return <AdminLoginPage />;
+  }
+
+  if (!isAdmin) {
+    return <AdminLoginPage deniedOnly />;
+  }
+
+  return <AdminDashboardPage initialTab={getAdminTabFromPath(pathname)} />;
+}
 
 function AppShell() {
   const { pathname, products, guides, balconyGardens } = useStore();
@@ -25,7 +94,7 @@ function AppShell() {
       document.title = 'Shop Botanical Catalogue | IDEN';
     } else if (pathname.startsWith('/products/')) {
       const slug = pathname.replace('/products/', '').split('/')[0];
-      const item = products.find((p) => p.slug === slug);
+      const item = products.find((p) => p.slug === slug && isProductVisible(p));
       document.title = item ? `${item.name} | IDEN` : 'Product Details | IDEN';
     } else if (pathname.startsWith('/balcony-gardens/')) {
       const slug = pathname.replace('/balcony-gardens/', '').split('/')[0];
@@ -43,6 +112,8 @@ function AppShell() {
       document.title = 'About IDEN | Botanical Studio';
     } else if (pathname === '/contact') {
       document.title = 'Contact IDEN';
+    } else if (pathname.startsWith('/admin/login')) {
+      document.title = 'Administrator Sign In | IDEN';
     } else if (pathname.startsWith('/admin')) {
       document.title = 'Admin CMS Dashboard | IDEN';
     }
@@ -67,7 +138,7 @@ function AppShell() {
     if (pathname.startsWith('/plant-journal')) return <PlantJournalPage />;
     if (pathname === '/about') return <AboutPage />;
     if (pathname === '/contact') return <ContactPage />;
-    if (pathname.startsWith('/admin')) return <AdminDashboardPage />;
+    if (pathname.startsWith('/admin')) return <AdminRouteGuard pathname={pathname} />;
     return <HomePage />;
   };
 
@@ -86,9 +157,11 @@ function AppShell() {
 export default function App() {
   return (
     <MotionConfig reducedMotion="user">
-      <StoreProvider>
-        <AppShell />
-      </StoreProvider>
+      <AuthProvider>
+        <StoreProvider>
+          <AppShell />
+        </StoreProvider>
+      </AuthProvider>
     </MotionConfig>
   );
 }

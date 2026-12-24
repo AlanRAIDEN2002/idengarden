@@ -1,0 +1,311 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Allowlisted administrator UID granted write access to catalog, gardens, guides, orders, and inquiries.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "role": { "type": "string", "enum": ["admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Public botanical catalogue product. When showPrice is false, price is stored as 0 publicly and the real price is stored in product_pricing.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 160, "pattern": "^[a-z0-9\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "botanicalName": { "type": "string", "maxLength": 180 },
+        "mainCategory": { "type": "string", "enum": ["plants", "balcony-collections", "pots-and-planters", "plant-care"] },
+        "subCategory": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "shortDescription": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 5000 },
+        "price": { "type": "number" },
+        "showPrice": { "type": "boolean" },
+        "hidden": { "type": "boolean" },
+        "availability": { "type": "string", "enum": ["In Stock", "Made to Order", "Limited Stock", "Out of Stock"] },
+        "image": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "images": { "type": "array" },
+        "imagePosition": { "type": "string", "maxLength": 60 },
+        "imageClass": { "type": "string", "maxLength": 120 },
+        "featured": { "type": "boolean" },
+        "bestseller": { "type": "boolean" },
+        "lifestyleTags": { "type": "array" },
+        "dimensions": { "type": "string", "maxLength": 240 },
+        "variants": { "type": "array" },
+        "care": { "type": "object" },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "slug",
+        "name",
+        "mainCategory",
+        "subCategory",
+        "shortDescription",
+        "description",
+        "price",
+        "showPrice",
+        "hidden",
+        "availability",
+        "image",
+        "featured",
+        "bestseller",
+        "lifestyleTags",
+        "variants",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProductPrivatePricing": {
+      "title": "ProductPrivatePricing",
+      "description": "Admin-only real stored price for products whose public price visibility (showPrice) is disabled.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "price": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "price", "updatedAt"]
+    },
+    "BalconyGarden": {
+      "title": "BalconyGarden",
+      "description": "Curated balcony garden concept managed from the Admin Dashboard.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 160, "pattern": "^[a-z0-9\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "categoryLabel": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "shortDescription": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "startingPrice": { "type": "number" },
+        "balconySize": { "type": "string", "maxLength": 120 },
+        "plantCount": { "type": "number" },
+        "sunlightRequirement": { "type": "string", "maxLength": 180 },
+        "maintenanceDifficulty": { "type": "string", "enum": ["Easy", "Moderate", "Advanced"] },
+        "availability": { "type": "string", "enum": ["In Stock", "Made to Order", "Limited Stock", "Out of Stock"] },
+        "status": { "type": "string", "enum": ["Published", "Draft", "Archived"] },
+        "mainImage": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "mainImagePosition": { "type": "string", "maxLength": 60 },
+        "mainImageClass": { "type": "string", "maxLength": 120 },
+        "galleryImages": { "type": "array" },
+        "packageOptions": { "type": "array" },
+        "about": { "type": "object" },
+        "plantAllocations": { "type": "array" },
+        "potsAndPlanters": { "type": "array" },
+        "growingMaterials": { "type": "array" },
+        "accessories": { "type": "array" },
+        "installationAndSetup": { "type": "array" },
+        "careGuide": { "type": "object" },
+        "suitability": { "type": "object" },
+        "relatedGardenSlugs": { "type": "array" },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "slug",
+        "name",
+        "categoryLabel",
+        "shortDescription",
+        "startingPrice",
+        "balconySize",
+        "plantCount",
+        "sunlightRequirement",
+        "maintenanceDifficulty",
+        "availability",
+        "status",
+        "mainImage",
+        "galleryImages",
+        "packageOptions",
+        "about",
+        "plantAllocations",
+        "potsAndPlanters",
+        "growingMaterials",
+        "accessories",
+        "installationAndSetup",
+        "careGuide",
+        "suitability",
+        "relatedGardenSlugs",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PlantGuide": {
+      "title": "PlantGuide",
+      "description": "Public Plant Journal / Plant Wiki care guide article.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 160, "pattern": "^[a-z0-9\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "commonName": { "type": "string", "maxLength": 160 },
+        "botanicalName": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 800 },
+        "sunlight": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "watering": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "soil": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "humidityAndClimate": { "type": "string", "maxLength": 1000 },
+        "bengaluruTip": { "type": "string", "maxLength": 1000 },
+        "difficulty": { "type": "string", "enum": ["Beginner Friendly", "Easy", "Moderate"] },
+        "readTime": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "image": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "imagePosition": { "type": "string", "maxLength": 60 },
+        "relatedProductSlugs": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "slug",
+        "title",
+        "botanicalName",
+        "summary",
+        "sunlight",
+        "watering",
+        "soil",
+        "humidityAndClimate",
+        "bengaluruTip",
+        "difficulty",
+        "readTime",
+        "image",
+        "relatedProductSlugs",
+        "updatedAt"
+      ]
+    },
+    "MediaAsset": {
+      "title": "MediaAsset",
+      "description": "Optimized uploaded image stored in its own compact document so catalog documents stay small and fast.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "contentType": { "type": "string", "enum": ["image/jpeg", "image/webp", "image/png"] },
+        "dataUrl": { "type": "string", "minLength": 20, "maxLength": 450000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "contentType", "dataUrl", "createdAt"]
+    },
+    "WhatsAppOrder": {
+      "title": "WhatsAppOrder",
+      "description": "Customer WhatsApp order record containing PII (admin-only reads and updates).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderNumber": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "phone": { "type": "string", "minLength": 6, "maxLength": 32 },
+        "locality": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "address": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "items": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "status": { "type": "string", "enum": ["New", "Confirmed", "Scheduled", "Completed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "orderNumber",
+        "customerName",
+        "phone",
+        "locality",
+        "address",
+        "notes",
+        "items",
+        "subtotal",
+        "status",
+        "createdAt"
+      ]
+    },
+    "BalconyInquiry": {
+      "title": "BalconyInquiry",
+      "description": "Customer balcony consultation or contact inquiry containing PII (admin-only reads and updates).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "phone": { "type": "string", "minLength": 6, "maxLength": 32 },
+        "locality": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "balconySize": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "sunlightExposure": {
+          "type": "string",
+          "enum": [
+            "Morning Sun (East)",
+            "Afternoon Sun (West)",
+            "Bright Indirect (North/Shaded)",
+            "Full Sun (South/Open)"
+          ]
+        },
+        "preferredCollection": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "notes": { "type": "string", "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["New", "Contacted", "Site Visit Scheduled", "Completed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "customerName",
+        "phone",
+        "locality",
+        "balconySize",
+        "sunlightExposure",
+        "preferredCollection",
+        "notes",
+        "status",
+        "createdAt"
+      ]
+    },
+    "StoreMeta": {
+      "title": "StoreMeta",
+      "description": "One-time initialization sentinel tracking whether the initial catalog seed has been written to Firestore.",
+      "type": "object",
+      "properties": {
+        "seeded": { "type": "boolean" },
+        "seededAt": { "type": "string", "format": "date-time" },
+        "seededBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["seeded", "seededAt", "seededBy"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Administrator allowlist documents verified by firestore.rules."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Public catalogue products (hidden == true blocked for non-admins)."
+    },
+    "/product_pricing/{productId}": {
+      "schema": { "$ref": "#/entities/ProductPrivatePricing" },
+      "description": "Admin-only private price storage for products with showPrice == false."
+    },
+    "/balcony_gardens/{gardenId}": {
+      "schema": { "$ref": "#/entities/BalconyGarden" },
+      "description": "Balcony garden configurations (only Published readable publicly)."
+    },
+    "/plant_guides/{guideId}": {
+      "schema": { "$ref": "#/entities/PlantGuide" },
+      "description": "Public Plant Journal / Plant Wiki care guides."
+    },
+    "/media_assets/{assetId}": {
+      "schema": { "$ref": "#/entities/MediaAsset" },
+      "description": "Admin-uploaded optimized image documents referenced via media://<assetId>."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/WhatsAppOrder" },
+      "description": "Customer WhatsApp orders (public create only, admin-only read/update/delete)."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/BalconyInquiry" },
+      "description": "Customer balcony consultation/contact inquiries (public create only, admin-only read/update/delete)."
+    },
+    "/store_meta/{docId}": {
+      "schema": { "$ref": "#/entities/StoreMeta" },
+      "description": "Database initialization flags (catalog_seed)."
+    }
+  }
+}

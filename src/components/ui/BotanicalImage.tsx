@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Leaf } from 'lucide-react';
+import { isMediaRef, resolveMediaAsset } from '../../services/firestoreRepository';
 
 interface BotanicalImageProps {
   src: string;
@@ -16,10 +17,35 @@ export function BotanicalImage({
   objectPosition = 'center center',
   loading = 'lazy',
 }: BotanicalImageProps) {
+  const [resolvedSrc, setResolvedSrc] = useState<string>(() => (isMediaRef(src) ? '' : src));
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     setFailed(false);
+    if (!src) {
+      setResolvedSrc('');
+      return;
+    }
+    if (!isMediaRef(src)) {
+      setResolvedSrc(src);
+      return;
+    }
+    let active = true;
+    resolveMediaAsset(src)
+      .then((dataUrl) => {
+        if (!active) return;
+        if (!dataUrl) {
+          setFailed(true);
+        } else {
+          setResolvedSrc(dataUrl);
+        }
+      })
+      .catch(() => {
+        if (active) setFailed(true);
+      });
+    return () => {
+      active = false;
+    };
   }, [src]);
 
   if (failed || !src) {
@@ -37,9 +63,19 @@ export function BotanicalImage({
     );
   }
 
+  if (!resolvedSrc) {
+    return (
+      <div
+        className="w-full h-full bg-warm-beige/30 animate-pulse"
+        role="img"
+        aria-label={alt}
+      />
+    );
+  }
+
   return (
     <img
-      src={src}
+      src={resolvedSrc}
       alt={alt}
       loading={loading}
       referrerPolicy="no-referrer"

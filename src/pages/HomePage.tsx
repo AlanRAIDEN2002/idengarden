@@ -21,6 +21,7 @@ import {
 } from '../data/catalog';
 import { BotanicalImage } from '../components/ui/BotanicalImage';
 import { ProductCard } from '../components/ui/ProductCard';
+import { isProductVisible } from '../utils/catalog';
 
 const CATEGORY_CARDS = [
   {
@@ -58,7 +59,7 @@ export function HomePage() {
 
   const activeHeroSlide = HERO_COLLECTION_SLIDES[heroSlideIdx];
   const activeBalconySlide = FEATURED_BALCONY_SLIDES[balconySlideIdx];
-  const bestsellers = products.filter((p) => p.bestseller).slice(0, 8);
+  const bestsellers = products.filter((p) => p.bestseller && isProductVisible(p)).slice(0, 8);
   const featuredGuides = guides.slice(0, 4);
 
   return (

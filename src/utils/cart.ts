@@ -1,5 +1,5 @@
 import type { BalconyGarden, CartItem, Product } from '../types/store';
-import { formatINR, shouldShowProductPrice } from './catalog';
+import { formatINR, isProductVisible, shouldShowProductPrice } from './catalog';
 
 export interface ResolvedCartLine {
   productId: string;
@@ -37,7 +37,7 @@ export function resolveCartLines(
 
     const product = products.find((p) => p.id === item.productId);
     if (product) {
-      if (!shouldShowProductPrice(product)) continue;
+      if (!isProductVisible(product) || !shouldShowProductPrice(product)) continue;
       const unitPrice = getUnitPrice(product, item.variantId);
       resolved.push({
         productId: product.id,

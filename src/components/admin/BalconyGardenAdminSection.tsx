@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Archive,
   CheckCircle2,
@@ -11,6 +11,7 @@ import {
   Upload,
   X,
 } from 'lucide-react';
+import { BotanicalImage } from '../ui/BotanicalImage';
 import { useStore } from '../../context/StoreContext';
 import { IMAGES } from '../../data/catalog';
 import type {
@@ -174,11 +175,23 @@ export function BalconyGardenAdminSection() {
   const [statusMessage, setStatusMessage] = useState('');
   const [isUploadingMain, setIsUploadingMain] = useState(false);
   const [isUploadingGallery, setIsUploadingGallery] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [isDirty, setIsDirty] = useState(false);
   const [lastSavedGarden, setLastSavedGarden] = useState<{
     name: string;
     slug: string;
     status: BalconyGardenStatus;
   } | null>(null);
+
+  useEffect(() => {
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (!isDirty) return;
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [isDirty]);
 
   // Core metadata
   const [name, setName] = useState('');
@@ -328,10 +341,18 @@ export function BalconyGardenAdminSection() {
     setSuitWater('Standard watering can or balcony tap');
     setSuitInstall('2–3 hours doorstep setup; no structural drilling');
     setRelatedSlugs([]);
+    setIsDirty(false);
     setFormError('');
   };
 
   const loadForEdit = (garden: BalconyGarden) => {
+    if (
+      isDirty &&
+      editingId !== garden.id &&
+      !window.confirm('Discard unsaved balcony garden edits and open another garden?')
+    ) {
+      return;
+    }
     setEditingId(garden.id);
     setName(garden.name);
     setCategoryLabel(garden.categoryLabel);
@@ -371,6 +392,7 @@ export function BalconyGardenAdminSection() {
     setSuitWater(garden.suitability.waterAccess);
     setSuitInstall(garden.suitability.installationRequirements);
     setRelatedSlugs(garden.relatedGardenSlugs);
+    setIsDirty(false);
     setFormError('');
     setLastSavedGarden(null);
     setStatusMessage(`Editing “${garden.name}” — upload or edit fields below, then click Save & Publish.`);
@@ -388,6 +410,7 @@ export function BalconyGardenAdminSection() {
         setGalleryImages((prev) => replaceMainGalleryImage(prev, previousMain, dataUrl));
         return dataUrl;
       });
+      setIsDirty(true);
       setStatusMessage(
         editingId
           ? 'New main garden photo ready. Click “Save & Publish” to update this garden.'
@@ -419,7 +442,8 @@ export function BalconyGardenAdminSection() {
         }
         return next;
       });
-      setStatusMessage(`Added ${uploaded.length} gallery photo(s).`);
+      setIsDirty(true);
+      setStatusMessage(`Added ${uploaded.length} gallery photo(s). Click save to persist.`);
     } catch (err) {
       setFormError(
         err instanceof Error ? err.message : 'One or more gallery photos could not be read.'
@@ -459,9 +483,9 @@ export function BalconyGardenAdminSection() {
     setSelectedGuideNote('');
   };
 
-  const handleSaveWithStatus = (targetStatus: BalconyGardenStatus, openPreviewAfter = false) => {
-    if (isUploadingMain || isUploadingGallery) {
-      setFormError('Please wait a moment for your uploaded photo to finish processing.');
+  const handleSaveWithStatus = async (targetStatus: BalconyGardenStatus, openPreviewAfter = false) => {
+    if (isUploadingMain || isUploadingGallery || isSaving) {
+      setFormError('Please wait a moment for the current photo upload or save to finish.');
       return;
     }
 
@@ -577,15 +601,20 @@ export function BalconyGardenAdminSection() {
       updatedAt: new Date().toISOString(),
     };
 
-    const persisted = saveBalconyGarden(nextGarden);
-    if (!persisted) {
-      setFormError(
-        'Updated for this session, but browser storage is full. Try removing old uploaded gallery photos or using a smaller image.'
-      );
+    setIsSaving(true);
+    setFormError('');
+    setStatusMessage('');
+    const result = await saveBalconyGarden(nextGarden);
+    setIsSaving(false);
+
+    if (!result.ok) {
+      setFormError(result.error ?? 'Could not save this balcony garden to the cloud database.');
+      formTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       return;
     }
 
     setFormError('');
+    setIsDirty(false);
     setLastSavedGarden({
       name: nextGarden.name,
       slug: nextGarden.slug,
@@ -593,8 +622,8 @@ export function BalconyGardenAdminSection() {
     });
     setStatusMessage(
       targetStatus === 'Published'
-        ? `Published “${nextGarden.name}” to Balcony Gardens.`
-        : `Saved “${nextGarden.name}” as ${targetStatus}.`
+        ? `Published “${nextGarden.name}” permanently to Balcony Gardens.`
+        : `Saved “${nextGarden.name}” as ${targetStatus} in the database.`
     );
 
     if (openPreviewAfter) {
@@ -603,6 +632,22 @@ export function BalconyGardenAdminSection() {
     }
 
     resetForm();
+  };
+
+  const handleToggleGardenStatus = async (garden: BalconyGarden) => {
+    const nextStatus = garden.status === 'Published' ? 'Archived' : 'Published';
+    const res = await setBalconyGardenStatus(garden.id, nextStatus);
+    if (!res.ok) {
+      setFormError(res.error ?? 'Could not update balcony garden status.');
+    }
+  };
+
+  const handleDeleteGarden = async (garden: BalconyGarden) => {
+    if (!window.confirm(`Delete “${garden.name}” permanently from the database?`)) return;
+    const res = await deleteBalconyGarden(garden.id);
+    if (!res.ok) {
+      setFormError(res.error ?? 'Could not delete balcony garden.');
+    }
   };
 
   const filteredGardens =
@@ -621,8 +666,9 @@ export function BalconyGardenAdminSection() {
         ref={formTopRef}
         onSubmit={(e) => {
           e.preventDefault();
-          handleSaveWithStatus('Published');
+          void handleSaveWithStatus('Published');
         }}
+        onChange={() => setIsDirty(true)}
         className="lg:col-span-6 bg-soft-white rounded-3xl border border-charcoal/8 p-6 space-y-5 scroll-mt-24"
         noValidate
       >
@@ -881,7 +927,7 @@ export function BalconyGardenAdminSection() {
 
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
             <div className="sm:col-span-4 aspect-[4/3] rounded-xl overflow-hidden bg-warm-beige/30 border border-charcoal/10">
-              <img
+              <BotanicalImage
                 src={mainImage}
                 alt="Main balcony preview"
                 className="w-full h-full object-cover"
@@ -985,7 +1031,7 @@ export function BalconyGardenAdminSection() {
                   key={`${src.slice(0, 48)}-${idx}`}
                   className="relative w-16 h-16 rounded-xl overflow-hidden border border-charcoal/15 bg-ivory"
                 >
-                  <img src={src} alt={`Gallery ${idx + 1}`} className="w-full h-full object-cover" />
+                  <BotanicalImage src={src} alt={`Gallery ${idx + 1}`} className="w-full h-full object-cover" />
                   {galleryImages.length > 1 && (
                     <button
                       type="button"
@@ -1068,7 +1114,7 @@ export function BalconyGardenAdminSection() {
                     key={alloc.guideId}
                     className="flex items-center gap-3 p-2.5 rounded-xl bg-ivory/60 border border-charcoal/8"
                   >
-                    <img
+                    <BotanicalImage
                       src={guide.image}
                       alt={getPlantDisplayName(guide)}
                       className="w-10 h-10 rounded-lg object-cover shrink-0"
@@ -1396,30 +1442,32 @@ export function BalconyGardenAdminSection() {
         <div className="pt-3 flex flex-col sm:flex-row gap-2.5">
           <button
             type="submit"
-            disabled={isUploadingMain || isUploadingGallery}
+            disabled={isUploadingMain || isUploadingGallery || isSaving}
             className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-5 rounded-full bg-forest text-soft-white text-sm font-semibold hover:bg-forest/90 transition-colors cursor-pointer disabled:opacity-60"
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
             <span>
               {isUploadingMain || isUploadingGallery
                 ? 'Processing photo…'
-                : editingId
-                  ? 'Save & Publish'
-                  : 'Publish Balcony Garden'}
+                : isSaving
+                  ? 'Saving to Database…'
+                  : editingId
+                    ? 'Save & Publish'
+                    : 'Publish Balcony Garden'}
             </span>
           </button>
           <button
             type="button"
-            disabled={isUploadingMain || isUploadingGallery}
-            onClick={() => handleSaveWithStatus('Draft')}
+            disabled={isUploadingMain || isUploadingGallery || isSaving}
+            onClick={() => void handleSaveWithStatus('Draft')}
             className="px-5 py-3 rounded-full border border-charcoal/20 text-xs font-semibold text-charcoal hover:border-forest hover:text-forest transition-colors cursor-pointer disabled:opacity-60"
           >
             Save as Draft
           </button>
           <button
             type="button"
-            disabled={isUploadingMain || isUploadingGallery}
-            onClick={() => handleSaveWithStatus('Draft', true)}
+            disabled={isUploadingMain || isUploadingGallery || isSaving}
+            onClick={() => void handleSaveWithStatus('Draft', true)}
             className="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-full border border-forest/25 bg-forest/5 text-xs font-semibold text-forest hover:bg-forest hover:text-soft-white transition-colors cursor-pointer disabled:opacity-60"
           >
             <Eye className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1469,10 +1517,10 @@ export function BalconyGardenAdminSection() {
                   }`}
                 >
                   <div className="w-16 h-14 rounded-xl overflow-hidden bg-warm-beige/30 shrink-0">
-                    <img
+                    <BotanicalImage
                       src={garden.mainImage}
                       alt={garden.name}
-                      style={{ objectPosition: garden.mainImagePosition ?? 'center center' }}
+                      objectPosition={garden.mainImagePosition ?? 'center center'}
                       className="w-full h-full object-cover"
                     />
                   </div>
@@ -1519,12 +1567,7 @@ export function BalconyGardenAdminSection() {
                     </button>
                     <button
                       type="button"
-                      onClick={() =>
-                        setBalconyGardenStatus(
-                          garden.id,
-                          garden.status === 'Published' ? 'Archived' : 'Published'
-                        )
-                      }
+                      onClick={() => void handleToggleGardenStatus(garden)}
                       aria-label={
                         garden.status === 'Published'
                           ? `Archive ${garden.name}`
@@ -1543,7 +1586,7 @@ export function BalconyGardenAdminSection() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => deleteBalconyGarden(garden.id)}
+                      onClick={() => void handleDeleteGarden(garden)}
                       aria-label={`Delete ${garden.name}`}
                       title="Delete garden"
                       className="w-8 h-8 rounded-full bg-ivory hover:bg-terracotta/15 hover:text-terracotta flex items-center justify-center text-charcoal/70 cursor-pointer"
