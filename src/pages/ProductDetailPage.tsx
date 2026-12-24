@@ -138,7 +138,7 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
                     aria-label={`${product.name} gallery thumbnails`}
                     className="mt-3 flex flex-nowrap items-center gap-[12px] overflow-x-auto pb-1"
                   >
-                    {galleryImages.slice(0, 5).map((imgSrc, idx) => {
+                    {galleryImages.map((imgSrc, idx) => {
                       const isSelected = idx === activeIdx;
                       return (
                         <button

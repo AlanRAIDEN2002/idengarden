@@ -1,5 +1,17 @@
 import { useState } from 'react';
-import { BookOpen, EyeOff, Package, Pencil, Plus, ShoppingBag, Trash2, Trees } from 'lucide-react';
+import {
+  BookOpen,
+  EyeOff,
+  ImagePlus,
+  Package,
+  Pencil,
+  Plus,
+  ShoppingBag,
+  Trash2,
+  Trees,
+  Upload,
+  X,
+} from 'lucide-react';
 import { BalconyGardenAdminSection } from '../components/admin/BalconyGardenAdminSection';
 import { useStore } from '../context/StoreContext';
 import { IMAGES } from '../data/catalog';
@@ -12,7 +24,14 @@ import type {
   SubCategory,
   WhatsAppOrder,
 } from '../types/store';
-import { formatINR, shouldShowProductPrice, slugify, SUBCATEGORIES_BY_MAIN } from '../utils/catalog';
+import {
+  formatINR,
+  getProductGalleryImages,
+  shouldShowProductPrice,
+  slugify,
+  SUBCATEGORIES_BY_MAIN,
+} from '../utils/catalog';
+import { optimizeUploadedImage, replaceMainGalleryImage } from '../utils/imageUpload';
 
 const IMAGE_CHOICES = [
   { label: 'Indoor Living (Fiddle & Pothos)', value: IMAGES.heroLiving },
@@ -51,11 +70,16 @@ export function AdminDashboardPage() {
   const [pPrice, setPPrice] = useState('1450');
   const [pAvailability, setPAvailability] = useState<AvailabilityStatus>('In Stock');
   const [pImage, setPImage] = useState<string>(IMAGES.indoorPlants);
+  const [pGalleryImages, setPGalleryImages] = useState<string[]>([IMAGES.indoorPlants]);
+  const [pGalleryPresetToAdd, setPGalleryPresetToAdd] = useState<string>(IMAGES.indoorPlants);
+  const [isUploadingProductMain, setIsUploadingProductMain] = useState(false);
+  const [isUploadingProductGallery, setIsUploadingProductGallery] = useState(false);
   const [pShortDesc, setPShortDesc] = useState('');
   const [pDesc, setPDesc] = useState('');
   const [pBestseller, setPBestseller] = useState(true);
   const [pShowPrice, setPShowPrice] = useState(true);
   const [pError, setPError] = useState('');
+  const [pStatusMessage, setPStatusMessage] = useState('');
 
   // Guide Editor State
   const [editingGuideId, setEditingGuideId] = useState<string | null>(null);
@@ -80,14 +104,18 @@ export function AdminDashboardPage() {
     setPPrice('1450');
     setPAvailability('In Stock');
     setPImage(IMAGES.indoorPlants);
+    setPGalleryImages([IMAGES.indoorPlants]);
+    setPGalleryPresetToAdd(IMAGES.indoorPlants);
     setPShortDesc('');
     setPDesc('');
     setPBestseller(true);
     setPShowPrice(true);
     setPError('');
+    setPStatusMessage('');
   };
 
   const loadProductForEdit = (product: Product) => {
+    const gallery = getProductGalleryImages(product);
     setEditingProductId(product.id);
     setPName(product.name);
     setPBotanical(product.botanicalName ?? '');
@@ -96,15 +124,75 @@ export function AdminDashboardPage() {
     setPPrice(String(product.price));
     setPAvailability(product.availability);
     setPImage(product.image);
+    setPGalleryImages(gallery.length > 0 ? gallery : [product.image]);
     setPShortDesc(product.shortDescription);
     setPDesc(product.description);
     setPBestseller(product.bestseller);
     setPShowPrice(shouldShowProductPrice(product));
     setPError('');
+    setPStatusMessage(`Editing “${product.name}” — upload or edit fields below, then click Update Product.`);
+  };
+
+  const handleProductMainPhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsUploadingProductMain(true);
+    setPError('');
+    try {
+      const dataUrl = await optimizeUploadedImage(file);
+      setPImage((previousMain) => {
+        setPGalleryImages((prev) => replaceMainGalleryImage(prev, previousMain, dataUrl));
+        return dataUrl;
+      });
+      setPStatusMessage(
+        editingProductId
+          ? 'New main product photo ready. Click “Update Product” to save this change.'
+          : 'Main product photo uploaded. Fill in the product details and click “Publish to Catalogue”.'
+      );
+    } catch (err) {
+      setPError(
+        err instanceof Error
+          ? err.message
+          : 'Could not process that image file. Please try another JPG or PNG.'
+      );
+    } finally {
+      setIsUploadingProductMain(false);
+      e.target.value = '';
+    }
+  };
+
+  const handleProductGalleryUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files ?? []);
+    if (files.length === 0) return;
+    setIsUploadingProductGallery(true);
+    setPError('');
+    try {
+      const uploaded = await Promise.all(files.map((f) => optimizeUploadedImage(f)));
+      setPGalleryImages((prev) => {
+        const next = [...prev];
+        for (const src of uploaded) {
+          if (!next.includes(src)) next.push(src);
+        }
+        return next;
+      });
+      setPStatusMessage(`Added ${uploaded.length} gallery photo(s).`);
+    } catch (err) {
+      setPError(
+        err instanceof Error ? err.message : 'One or more gallery photos could not be read.'
+      );
+    } finally {
+      setIsUploadingProductGallery(false);
+      e.target.value = '';
+    }
   };
 
   const handleProductSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (isUploadingProductMain || isUploadingProductGallery) {
+      setPError('Please wait a moment for your uploaded photo to finish processing.');
+      return;
+    }
+
     const numericPrice = Number(pPrice);
     if (!pName.trim() || !pShortDesc.trim() || Number.isNaN(numericPrice) || numericPrice <= 0) {
       setPError('Please provide a product name, short description, and valid price in INR.');
@@ -112,6 +200,12 @@ export function AdminDashboardPage() {
     }
 
     const existing = editingProductId ? products.find((p) => p.id === editingProductId) : null;
+    const mainPhotoChanged = !existing || pImage !== existing.image;
+    const normalizedGallery = [
+      pImage,
+      ...pGalleryImages.filter((src) => src && src !== pImage),
+    ];
+
     const nextProduct: Product = {
       id: existing ? existing.id : `prod-${Date.now()}`,
       slug: existing ? existing.slug : `${slugify(pName)}-${Date.now().toString().slice(-4)}`,
@@ -125,6 +219,11 @@ export function AdminDashboardPage() {
       showPrice: pShowPrice,
       availability: pAvailability,
       image: pImage,
+      imagePosition: mainPhotoChanged
+        ? 'center center'
+        : (existing?.imagePosition ?? 'center center'),
+      imageClass: mainPhotoChanged ? undefined : existing?.imageClass,
+      images: normalizedGallery,
       featured: true,
       bestseller: pBestseller,
       lifestyleTags: existing?.lifestyleTags ?? ['easy-care-greenery'],
@@ -134,8 +233,19 @@ export function AdminDashboardPage() {
       createdAt: existing?.createdAt ?? new Date().toISOString(),
     };
 
-    saveProduct(nextProduct);
+    const persisted = saveProduct(nextProduct);
+    if (!persisted) {
+      setPError(
+        'Updated for this session, but browser storage is full. Try removing old uploaded gallery photos or using a smaller image.'
+      );
+      return;
+    }
     resetProductForm();
+    setPStatusMessage(
+      existing
+        ? `Updated “${nextProduct.name}” in the catalogue.`
+        : `Published “${nextProduct.name}” to the catalogue.`
+    );
   };
 
   const resetGuideForm = () => {
@@ -349,6 +459,12 @@ export function AdminDashboardPage() {
               </p>
             )}
 
+            {pStatusMessage && !pError && (
+              <p role="status" className="text-xs font-medium text-forest bg-forest/8 px-3.5 py-2.5 rounded-xl">
+                {pStatusMessage}
+              </p>
+            )}
+
             <div>
               <label htmlFor="cms-p-name" className="block text-xs font-semibold text-charcoal mb-1">
                 Product Name *
@@ -437,36 +553,160 @@ export function AdminDashboardPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label htmlFor="cms-p-botanical" className="block text-xs font-semibold text-charcoal mb-1">
-                  Botanical Name
-                </label>
-                <input
-                  id="cms-p-botanical"
-                  type="text"
-                  value={pBotanical}
-                  onChange={(e) => setPBotanical(e.target.value)}
-                  placeholder="e.g. Ficus elastica"
-                  className="w-full px-3.5 py-2 rounded-xl bg-ivory border border-charcoal/15 text-sm text-charcoal"
-                />
+            <div>
+              <label htmlFor="cms-p-botanical" className="block text-xs font-semibold text-charcoal mb-1">
+                Botanical Name
+              </label>
+              <input
+                id="cms-p-botanical"
+                type="text"
+                value={pBotanical}
+                onChange={(e) => setPBotanical(e.target.value)}
+                placeholder="e.g. Ficus elastica"
+                className="w-full px-3.5 py-2 rounded-xl bg-ivory border border-charcoal/15 text-sm text-charcoal"
+              />
+            </div>
+
+            {/* Product Photography: Main + Gallery Upload */}
+            <div className="pt-4 border-t border-charcoal/8 space-y-3.5">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-forest">
+                  Product Photography
+                </p>
+                {pImage.startsWith('data:') && (
+                  <span className="text-[11px] font-semibold text-terracotta">
+                    Custom uploaded photo active
+                  </span>
+                )}
               </div>
-              <div>
-                <label htmlFor="cms-p-image" className="block text-xs font-semibold text-charcoal mb-1">
-                  Studio Photograph
-                </label>
-                <select
-                  id="cms-p-image"
-                  value={pImage}
-                  onChange={(e) => setPImage(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-ivory border border-charcoal/15 text-xs font-medium text-charcoal"
-                >
-                  {IMAGE_CHOICES.map((img) => (
-                    <option key={img.value} value={img.value}>
-                      {img.label}
+
+              {!editingProductId && (
+                <p className="text-[11px] text-charcoal/65 bg-ivory/80 border border-charcoal/8 rounded-xl px-3 py-2">
+                  To change the photo of an existing product, click its <strong>Edit (pencil)</strong> icon in the Active Catalogue list on the right first.
+                </p>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+                <div className="sm:col-span-4 aspect-[4/3] rounded-xl overflow-hidden bg-warm-beige/30 border border-charcoal/10">
+                  <img
+                    src={pImage}
+                    alt="Main product preview"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="sm:col-span-8 space-y-2">
+                  <label
+                    htmlFor="cms-p-image"
+                    className="block text-xs font-semibold text-charcoal"
+                  >
+                    Main Product Photo
+                  </label>
+                  <select
+                    id="cms-p-image"
+                    value={IMAGE_CHOICES.some((img) => img.value === pImage) ? pImage : ''}
+                    onChange={(e) => {
+                      if (!e.target.value) return;
+                      const chosen = e.target.value;
+                      setPImage((previousMain) => {
+                        setPGalleryImages((prev) =>
+                          replaceMainGalleryImage(prev, previousMain, chosen)
+                        );
+                        return chosen;
+                      });
+                    }}
+                    className="w-full px-3 py-2 rounded-xl bg-ivory border border-charcoal/15 text-xs font-medium text-charcoal"
+                  >
+                    <option value="">
+                      {pImage.startsWith('data:')
+                        ? 'Custom uploaded photo (selected)'
+                        : 'Choose studio product photo…'}
                     </option>
+                    {IMAGE_CHOICES.map((img) => (
+                      <option key={img.value} value={img.value}>
+                        {img.label}
+                      </option>
+                    ))}
+                  </select>
+                  <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-charcoal/15 bg-ivory hover:border-forest text-xs font-semibold text-charcoal cursor-pointer transition-colors">
+                    <Upload className="w-3.5 h-3.5 text-forest" aria-hidden="true" />
+                    <span>{isUploadingProductMain ? 'Processing photo…' : 'Upload Main Photo'}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      disabled={isUploadingProductMain}
+                      onChange={handleProductMainPhotoUpload}
+                      className="sr-only"
+                    />
+                  </label>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-charcoal">
+                    Gallery Photos ({pGalleryImages.length})
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <select
+                      aria-label="Add studio photo to product gallery"
+                      value={pGalleryPresetToAdd}
+                      onChange={(e) => setPGalleryPresetToAdd(e.target.value)}
+                      className="px-2.5 py-1.5 rounded-lg bg-ivory border border-charcoal/15 text-[11px] text-charcoal max-w-[155px]"
+                    >
+                      {IMAGE_CHOICES.map((img) => (
+                        <option key={img.value} value={img.value}>
+                          {img.label}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!pGalleryImages.includes(pGalleryPresetToAdd)) {
+                          setPGalleryImages((prev) => [...prev, pGalleryPresetToAdd]);
+                        }
+                      }}
+                      className="px-2.5 py-1.5 rounded-lg bg-forest/10 text-forest text-[11px] font-semibold hover:bg-forest hover:text-soft-white transition-colors cursor-pointer"
+                    >
+                      + Add
+                    </button>
+                    <label className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-charcoal/15 bg-ivory hover:border-forest text-[11px] font-semibold text-charcoal cursor-pointer">
+                      <ImagePlus className="w-3.5 h-3.5 text-forest" aria-hidden="true" />
+                      <span>{isUploadingProductGallery ? 'Uploading…' : 'Upload'}</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        multiple
+                        disabled={isUploadingProductGallery}
+                        onChange={handleProductGalleryUpload}
+                        className="sr-only"
+                      />
+                    </label>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  {pGalleryImages.map((src, idx) => (
+                    <div
+                      key={`${src.slice(0, 48)}-${idx}`}
+                      className="relative w-16 h-16 rounded-xl overflow-hidden border border-charcoal/15 bg-ivory"
+                    >
+                      <img src={src} alt={`Product gallery ${idx + 1}`} className="w-full h-full object-cover" />
+                      {pGalleryImages.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setPGalleryImages((prev) => prev.filter((_, i) => i !== idx))
+                          }
+                          aria-label={`Remove product gallery image ${idx + 1}`}
+                          className="absolute top-1 right-1 w-5 h-5 rounded-full bg-charcoal/75 text-soft-white flex items-center justify-center hover:bg-terracotta cursor-pointer"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      )}
+                    </div>
                   ))}
-                </select>
+                </div>
               </div>
             </div>
 
@@ -549,7 +789,8 @@ export function AdminDashboardPage() {
 
             <button
               type="submit"
-              className="w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-full bg-forest text-soft-white text-sm font-semibold hover:bg-forest/90 transition-colors cursor-pointer"
+              disabled={isUploadingProductMain || isUploadingProductGallery}
+              className="w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-full bg-forest text-soft-white text-sm font-semibold hover:bg-forest/90 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             >
               <Plus className="w-4 h-4" aria-hidden="true" />
               <span>{editingProductId ? 'Update Product' : 'Publish to Catalogue'}</span>
@@ -571,6 +812,13 @@ export function AdminDashboardPage() {
                     key={product.id}
                     className="px-5 sm:px-6 py-4 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 sm:gap-4 hover:bg-ivory/50 transition-colors"
                   >
+                    <div className="w-11 h-11 rounded-xl overflow-hidden bg-warm-beige/30 border border-charcoal/10 shrink-0">
+                      <img
+                        src={product.image}
+                        alt={product.name}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-semibold text-charcoal truncate">{product.name}</p>
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-charcoal/60 mt-0.5">

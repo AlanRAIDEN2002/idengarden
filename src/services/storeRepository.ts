@@ -59,8 +59,8 @@ export const storeRepository = {
       return seed?.images ? { ...base, images: seed.images } : base;
     });
   },
-  saveProducts(products: Product[]): void {
-    safeWrite(STORAGE_KEYS.products, products);
+  saveProducts(products: Product[]): boolean {
+    return safeWrite(STORAGE_KEYS.products, products);
   },
   loadGuides(): PlantGuide[] {
     const stored = safeRead<PlantGuide[] | null>(STORAGE_KEYS.guides, null);

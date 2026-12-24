@@ -70,7 +70,7 @@ interface StoreContextValue {
   updateInquiryStatus: (inquiryId: string, status: BalconyInquiry['status']) => void;
 
   // Admin CMS Mutations
-  saveProduct: (product: Product) => void;
+  saveProduct: (product: Product) => boolean;
   deleteProduct: (productId: string) => void;
   saveGuide: (guide: PlantGuide) => void;
   deleteGuide: (guideId: string) => void;
@@ -114,7 +114,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   // Persist repository collections
-  useEffect(() => storeRepository.saveProducts(products), [products]);
+  useEffect(() => {
+    storeRepository.saveProducts(products);
+  }, [products]);
   useEffect(() => storeRepository.saveGuides(guides), [guides]);
   useEffect(() => {
     storeRepository.saveBalconyGardens(balconyGardens);
@@ -233,14 +235,23 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   );
 
   const saveProduct = useCallback(
-    (product: Product) => {
-      setProducts((prev) => {
-        const exists = prev.some((p) => p.id === product.id);
-        return exists ? prev.map((p) => (p.id === product.id ? product : p)) : [product, ...prev];
-      });
+    (product: Product): boolean => {
+      const exists = products.some((p) => p.id === product.id);
+      const next = exists
+        ? products.map((p) => (p.id === product.id ? product : p))
+        : [product, ...products];
+      setProducts(next);
+      const persisted = storeRepository.saveProducts(next);
+      if (!persisted) {
+        showToast(
+          'Updated in this session, but browser storage is full — try smaller or fewer uploaded photos.'
+        );
+        return false;
+      }
       showToast(`Saved "${product.name}" to catalog`);
+      return true;
     },
-    [showToast]
+    [products, showToast]
   );
 
   const deleteProduct = useCallback(
