@@ -13,7 +13,7 @@ export function Footer() {
 
   const whatsappDirect = buildWhatsAppUrl(
     WHATSAPP_NUMBER,
-    'Hello IDEN, I would love to enquire about indoor plants or a balcony garden setup.'
+    'Hello IDEN, I would love to enquire about indoor plants or a curated garden setup.'
   );
 
   return (
@@ -30,9 +30,9 @@ export function Footer() {
               <span className="font-serif text-3xl font-semibold tracking-[0.14em]">IDEN</span>
             </a>
             <p className="text-sm text-ivory/80 leading-relaxed max-w-sm">
-              Bring nature closer to home. Thoughtfully selected indoor plants, complete balcony
-              garden setups, handcrafted planters, and calm plant-care guidance crafted for modern
-              urban living.
+              Bring nature closer to home. Thoughtfully selected indoor plants, curated garden
+              setups, handcrafted planters, and calm plant-care guidance crafted for modern urban
+              living.
             </p>
             <div className="flex items-center gap-3 pt-2">
               <a
@@ -71,8 +71,8 @@ export function Footer() {
                 </a>
               </li>
               <li>
-                <a href="/balcony-gardens" onClick={handleNav('/balcony-gardens')} className="hover:text-soft-white transition-colors">
-                  Balcony Gardens
+                <a href="/gardens" onClick={handleNav('/gardens')} className="hover:text-soft-white transition-colors">
+                  Gardens
                 </a>
               </li>
               <li>
@@ -161,7 +161,7 @@ export function Footer() {
 
         <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-ivory/65">
           <p>© {new Date().getFullYear()} IDEN Botanical Studio. All rights reserved.</p>
-          <p>Hand-selected foliage & apartment balcony installations crafted with care.</p>
+          <p>Hand-selected foliage & curated garden installations crafted with care.</p>
         </div>
       </div>
     </footer>

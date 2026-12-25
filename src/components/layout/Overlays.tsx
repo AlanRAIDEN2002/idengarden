@@ -13,9 +13,9 @@ const POLICY_COPY: Record<string, { title: string; paragraphs: string[] }> = {
   shipping: {
     title: 'Shipping and Delivery',
     paragraphs: [
-      'All live plants, ceramic planters, and balcony collections are transported upright via IDEN’s dedicated studio delivery vehicles to keep foliage and stoneware intact.',
+      'All live plants, ceramic planters, and garden collections are transported upright via IDEN’s dedicated studio delivery vehicles to keep foliage and stoneware intact.',
       'Once you confirm your order on WhatsApp, our coordinator shares an available morning or evening delivery window for your locality.',
-      'For complete balcony garden setups, our styling team delivers pre-potted plants, positions planters according to your light assessment, and cleans the work area before handover.',
+      'For complete garden setups, our styling team delivers pre-potted plants, positions planters according to your light assessment, and cleans the work area before handover.',
     ],
   },
   returns: {
@@ -28,7 +28,7 @@ const POLICY_COPY: Record<string, { title: string; paragraphs: string[] }> = {
   privacy: {
     title: 'Privacy Policy',
     paragraphs: [
-      'IDEN collects only the details you choose to share—such as your name, WhatsApp number, locality, and delivery address—solely to coordinate orders, balcony consultations, and plant-care support.',
+      'IDEN collects only the details you choose to share—such as your name, WhatsApp number, locality, and delivery address—solely to coordinate orders, garden consultations, and plant-care support.',
       'We never sell, rent, or share customer phone numbers or apartment addresses with third-party marketers.',
     ],
   },
@@ -36,7 +36,7 @@ const POLICY_COPY: Record<string, { title: string; paragraphs: string[] }> = {
     title: 'Terms and Conditions',
     paragraphs: [
       'Because every plant is naturally grown and stoneware glazes are kiln-fired in small batches, subtle variations in leaf fullness, height, and ceramic texture are natural hallmarks of authentic living greenery.',
-      'Balcony setup quotes are confirmed transparently prior to installation based on balcony dimensions, selected plant palette, and optional wooden decking or seating.',
+      'Garden setup quotes are confirmed transparently prior to installation based on space dimensions, selected plant palette, and optional wooden decking or seating.',
     ],
   },
 };
@@ -85,7 +85,7 @@ export function GlobalOverlays() {
             <div className="p-4 sm:p-5 border-b border-charcoal/10 flex items-center gap-3">
               <Search className="w-5 h-5 text-charcoal/55 shrink-0" aria-hidden="true" />
               <label htmlFor="global-search-input" className="sr-only">
-                Search plants, pots, balcony setups, or care guides
+                Search plants, pots, garden setups, or care guides
               </label>
               <input
                 id="global-search-input"

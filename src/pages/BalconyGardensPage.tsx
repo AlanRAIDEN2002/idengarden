@@ -57,29 +57,29 @@ export function BalconyGardensPage() {
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center bg-soft-white rounded-[28px] border border-charcoal/8 p-7 sm:p-12">
         <div className="lg:col-span-6 space-y-5">
           <p className="text-xs font-semibold tracking-[0.14em] text-terracotta uppercase">
-            Complete Balcony Design & Setup
+            Complete Garden Design & Setup
           </p>
           <h1
             className="font-serif text-4xl sm:text-5xl lg:text-[56px] leading-[1.06] font-semibold text-charcoal"
             style={{ textWrap: 'balance' }}
           >
-            From Empty Balcony to Green Retreat.
+            From Everyday Spaces to Green Retreats.
           </h1>
           <p className="text-sm sm:text-base text-charcoal/75 leading-relaxed">
-            Whether you have a compact apartment ledge or a wide family balcony, we curate
-            sunlight-matched foliage, breathable terracotta and stoneware planters, wooden stands,
-            and complete doorstep setup for your home.
+            Whether you are transforming an apartment balcony, an indoor corner, a sunlit terrace,
+            a vertical wall, or an outdoor garden, we curate light-matched foliage, breathable
+            stoneware and terracotta planters, and complete doorstep setup for your home.
           </p>
           <div className="flex flex-wrap gap-3 pt-2">
             <a
-              href="#balcony-gardens-collection"
+              href="#gardens-collection"
               className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-terracotta text-soft-white text-sm font-semibold hover:bg-terracotta/90 transition-colors"
             >
               <span>Explore Garden Styles</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </a>
             <a
-              href="#balcony-consultation"
+              href="#garden-consultation"
               className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full border border-charcoal/20 text-charcoal text-sm font-semibold hover:border-forest hover:text-forest transition-colors"
             >
               <span>Book a Consultation</span>
@@ -89,28 +89,53 @@ export function BalconyGardensPage() {
         <div className="lg:col-span-6 aspect-[16/10] rounded-2xl overflow-hidden bg-warm-beige/30">
           <BotanicalImage
             src={IMAGES.balconyEscape}
-            alt="Transformed apartment balcony with layered palms, jasmine, terracotta planters and teak chair"
+            alt="Curated garden setup with layered palms, flowering plants, terracotta planters and warm timber seating"
             loading="eager"
             className="w-full h-full object-cover"
           />
         </div>
       </section>
 
-      {/* Curated Balcony Gardens Grid */}
-      <section id="balcony-gardens-collection" aria-labelledby="balcony-gardens-heading">
+      {/* Spaces We Design For */}
+      <section aria-label="Garden types we design">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5">
+          {[
+            { label: 'Balcony Gardens', desc: 'Compact to wide retreats' },
+            { label: 'Indoor Gardens', desc: 'Calm living room corners' },
+            { label: 'Terrace Gardens', desc: 'Expansive rooftop escapes' },
+            { label: 'Vertical Gardens', desc: 'Lush living feature walls' },
+            { label: 'Outdoor Gardens', desc: 'Patios & courtyard greenery' },
+            { label: 'Custom Garden Designs', desc: 'Tailored to your space' },
+          ].map((space) => (
+            <a
+              key={space.label}
+              href="#garden-consultation"
+              onClick={() => setPreferredCollection(space.label)}
+              className="rounded-2xl bg-soft-white border border-charcoal/8 px-4 py-4 hover:border-forest/35 transition-colors flex flex-col justify-between"
+            >
+              <p className="text-sm font-semibold text-charcoal leading-snug">{space.label}</p>
+              <p className="text-xs text-charcoal/60 mt-1.5">{space.desc}</p>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      {/* Curated Gardens Grid */}
+      <section id="gardens-collection" aria-labelledby="gardens-heading">
         <div className="mb-10 max-w-2xl">
           <p className="text-xs font-semibold tracking-[0.14em] text-terracotta uppercase mb-2">
             Curated Garden Styles
           </p>
           <h2
-            id="balcony-gardens-heading"
+            id="gardens-heading"
             className="font-serif text-4xl sm:text-5xl font-semibold text-charcoal"
           >
-            Balcony Gardens
+            Gardens
           </h2>
           <p className="text-sm sm:text-base text-charcoal/75 mt-3 leading-relaxed">
-            Every balcony has the potential to become a beautiful green retreat. Explore our
-            thoughtfully curated garden styles, designed for modern homes and urban living.
+            Every space has the potential to become a beautiful green retreat. Explore our
+            thoughtfully curated garden styles, designed to bring nature into modern homes and
+            everyday living.
           </p>
         </div>
 
@@ -121,10 +146,10 @@ export function BalconyGardensPage() {
                 className="group bg-soft-white rounded-[24px] border border-charcoal/8 overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_34px_rgba(37,35,31,0.07)]"
               >
                 <a
-                  href={`/balcony-gardens/${garden.slug}`}
+                  href={`/gardens/${garden.slug}`}
                   onClick={(e) => {
                     e.preventDefault();
-                    navigate(`/balcony-gardens/${garden.slug}`);
+                    navigate(`/gardens/${garden.slug}`);
                   }}
                   aria-label={`Explore ${garden.name}`}
                   className="block aspect-[4/3] overflow-hidden bg-warm-beige/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest focus-visible:ring-inset"
@@ -146,10 +171,10 @@ export function BalconyGardensPage() {
 
                   <h3 className="font-serif text-[28px] leading-snug font-semibold text-charcoal mb-2">
                     <a
-                      href={`/balcony-gardens/${garden.slug}`}
+                      href={`/gardens/${garden.slug}`}
                       onClick={(e) => {
                         e.preventDefault();
-                        navigate(`/balcony-gardens/${garden.slug}`);
+                        navigate(`/gardens/${garden.slug}`);
                       }}
                       className="hover:text-forest transition-colors focus-visible:outline-none focus-visible:underline"
                     >
@@ -164,7 +189,7 @@ export function BalconyGardensPage() {
                   <div className="flex items-center justify-end gap-4 pt-4 border-t border-charcoal/8">
                     <button
                       type="button"
-                      onClick={() => navigate(`/balcony-gardens/${garden.slug}`)}
+                      onClick={() => navigate(`/gardens/${garden.slug}`)}
                       className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-forest text-soft-white text-xs font-semibold hover:bg-forest/90 transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest"
                     >
                       <span>View Garden</span>
@@ -179,7 +204,7 @@ export function BalconyGardensPage() {
 
       {/* Consultation Request Form */}
       <section
-        id="balcony-consultation"
+        id="garden-consultation"
         className="bg-warm-beige/45 rounded-[28px] p-7 sm:p-12 grid grid-cols-1 lg:grid-cols-12 gap-10"
       >
         <div className="lg:col-span-5 space-y-4">
@@ -187,16 +212,16 @@ export function BalconyGardensPage() {
             Step 01 · Start Your Setup
           </p>
           <h2 className="font-serif text-4xl font-semibold text-charcoal leading-tight">
-            Tell Us About Your Balcony.
+            Tell Us About Your Space.
           </h2>
           <p className="text-sm text-charcoal/80 leading-relaxed">
-            Share a few quick details about your apartment balcony. Our botanical
-            designers will respond on WhatsApp with a tailored plant palette, planter suggestions,
-            and transparent setup estimate.
+            Share a few quick details about your balcony, indoor corner, terrace, vertical wall, or
+            outdoor garden. Our botanical designers will respond on WhatsApp with a tailored plant
+            palette, planter suggestions, and transparent setup estimate.
           </p>
           <div className="pt-3 space-y-2 text-xs text-charcoal/75">
-            <p>· Tailored for compact ledges, family balconies, and open terraces</p>
-            <p>· Zero obligation consultation — share balcony photos on WhatsApp next</p>
+            <p>· Tailored for balconies, interiors, terraces, walls, and outdoor gardens</p>
+            <p>· Zero obligation consultation — share space photos on WhatsApp next</p>
           </div>
         </div>
 
@@ -217,14 +242,14 @@ export function BalconyGardensPage() {
                 <a
                   href={buildWhatsAppUrl(
                     WHATSAPP_NUMBER,
-                    `Hello IDEN, I just submitted a Balcony Consultation request for ${submittedInquiry.preferredCollection} in ${submittedInquiry.locality} (${submittedInquiry.balconySize}, ${submittedInquiry.sunlightExposure}). Name: ${submittedInquiry.customerName}.`
+                    `Hello IDEN, I just submitted a Garden Consultation request for ${submittedInquiry.preferredCollection} in ${submittedInquiry.locality} (${submittedInquiry.balconySize}, ${submittedInquiry.sunlightExposure}). Name: ${submittedInquiry.customerName}.`
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-forest text-soft-white text-xs font-semibold hover:bg-forest/90"
                 >
                   <MessageCircle className="w-4 h-4" aria-hidden="true" />
-                  <span>Share Balcony Photos on WhatsApp</span>
+                  <span>Share Space Photos on WhatsApp</span>
                 </a>
                 <button
                   type="button"
@@ -306,7 +331,7 @@ export function BalconyGardensPage() {
                     htmlFor="inq-size"
                     className="block text-xs font-semibold text-charcoal mb-1.5"
                   >
-                    Approximate Balcony Size
+                    Approximate Space Size
                   </label>
                   <select
                     id="inq-size"
@@ -364,6 +389,12 @@ export function BalconyGardensPage() {
                         {g.name}
                       </option>
                     ))}
+                    <option value="Balcony Gardens">Balcony Gardens</option>
+                    <option value="Indoor Gardens">Indoor Gardens</option>
+                    <option value="Terrace Gardens">Terrace Gardens</option>
+                    <option value="Vertical Gardens">Vertical Gardens</option>
+                    <option value="Outdoor Gardens">Outdoor Gardens</option>
+                    <option value="Custom Garden Designs">Custom Garden Designs</option>
                   </select>
                 </div>
               </div>
@@ -389,7 +420,7 @@ export function BalconyGardensPage() {
                 type="submit"
                 className="w-full sm:w-auto px-7 py-3.5 rounded-full bg-forest text-soft-white text-sm font-semibold hover:bg-forest/90 transition-colors cursor-pointer"
               >
-                Request Balcony Consultation
+                Request Garden Consultation
               </button>
             </form>
           )}

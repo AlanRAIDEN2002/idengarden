@@ -195,7 +195,7 @@ export function CartDrawer() {
                 Your bag is empty
               </h3>
               <p className="text-sm text-charcoal/65 max-w-xs mb-6">
-                Explore indoor plants, ready-made balcony collections, and handcrafted planters.
+                Explore indoor plants, curated garden setups, and handcrafted planters.
               </p>
               <button
                 type="button"

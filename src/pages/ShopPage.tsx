@@ -13,7 +13,7 @@ import { ProductCard } from '../components/ui/ProductCard';
 const MAIN_CATEGORIES: Array<{ id: MainCategory | 'all'; label: string }> = [
   { id: 'all', label: 'All Collections' },
   { id: 'plants', label: 'Plants' },
-  { id: 'balcony-collections', label: 'Balcony Collections' },
+  { id: 'balcony-collections', label: 'Gardens' },
   { id: 'pots-and-planters', label: 'Pots and Planters' },
   { id: 'plant-care', label: 'Plant Care & Gardening' },
 ];
@@ -93,7 +93,7 @@ export function ShopPage() {
           {activeHeading}
         </h1>
         <p className="text-sm sm:text-base text-charcoal/70 mt-2 max-w-2xl">
-          Browse acclimatised indoor and balcony plants, complete balcony collections, breathable
+          Browse acclimatised indoor and outdoor plants, curated garden setups, breathable
           pots and planters, and airy organic plant-care essentials.
         </p>
       </div>

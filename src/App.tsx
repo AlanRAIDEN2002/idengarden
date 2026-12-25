@@ -19,7 +19,9 @@ import { AdminDashboardPage, type AdminTab } from './pages/AdminDashboardPage';
 import { AdminLoginPage } from './pages/AdminLoginPage';
 
 function getAdminTabFromPath(pathname: string): AdminTab {
-  if (pathname.startsWith('/admin/balcony-gardens')) return 'balcony-gardens';
+  if (pathname.startsWith('/admin/gardens') || pathname.startsWith('/admin/balcony-gardens')) {
+    return 'balcony-gardens';
+  }
   if (pathname.startsWith('/admin/guides')) return 'guides';
   if (pathname.startsWith('/admin/orders')) return 'orders';
   return 'products';
@@ -96,12 +98,12 @@ function AppShell() {
       const slug = pathname.replace('/products/', '').split('/')[0];
       const item = products.find((p) => p.slug === slug && isProductVisible(p));
       document.title = item ? `${item.name} | IDEN` : 'Product Details | IDEN';
-    } else if (pathname.startsWith('/balcony-gardens/')) {
-      const slug = pathname.replace('/balcony-gardens/', '').split('/')[0];
+    } else if (pathname.startsWith('/gardens/') || pathname.startsWith('/balcony-gardens/')) {
+      const slug = pathname.replace(/^\/(balcony-gardens|gardens)\//, '').split('/')[0];
       const garden = balconyGardens.find((g) => g.slug === slug);
-      document.title = garden ? `${garden.name} | IDEN Balcony Gardens` : 'Balcony Garden | IDEN';
-    } else if (pathname.startsWith('/balcony-gardens')) {
-      document.title = 'Balcony Gardens | IDEN';
+      document.title = garden ? `${garden.name} | IDEN Gardens` : 'Garden | IDEN';
+    } else if (pathname.startsWith('/gardens') || pathname.startsWith('/balcony-gardens')) {
+      document.title = 'Gardens | IDEN';
     } else if (pathname.startsWith('/plant-journal/')) {
       const slug = pathname.replace('/plant-journal/', '').split('/')[0];
       const guide = guides.find((g) => g.slug === slug);
@@ -126,11 +128,13 @@ function AppShell() {
       const slug = pathname.replace('/products/', '').split('/')[0];
       return <ProductDetailPage key={slug} slug={slug} />;
     }
-    if (pathname.startsWith('/balcony-gardens/')) {
-      const slug = pathname.replace('/balcony-gardens/', '').split('/')[0];
+    if (pathname.startsWith('/gardens/') || pathname.startsWith('/balcony-gardens/')) {
+      const slug = pathname.replace(/^\/(balcony-gardens|gardens)\//, '').split('/')[0];
       if (slug) return <BalconyGardenDetailPage key={slug} slug={slug} />;
     }
-    if (pathname.startsWith('/balcony-gardens')) return <BalconyGardensPage />;
+    if (pathname.startsWith('/gardens') || pathname.startsWith('/balcony-gardens')) {
+      return <BalconyGardensPage />;
+    }
     if (pathname.startsWith('/plant-journal/')) {
       const slug = pathname.replace('/plant-journal/', '').split('/')[0];
       return <PlantJournalPage activeSlug={slug} />;

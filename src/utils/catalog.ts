@@ -57,7 +57,7 @@ export function getMainCategoryLabel(category: MainCategory): string {
     case 'plants':
       return 'Plants';
     case 'balcony-collections':
-      return 'Balcony Gardens';
+      return 'Gardens';
     case 'pots-and-planters':
       return 'Pots & Planters';
     case 'plant-care':

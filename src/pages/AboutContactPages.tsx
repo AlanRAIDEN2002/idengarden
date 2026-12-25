@@ -33,10 +33,10 @@ export function AboutPage() {
           <div className="flex flex-wrap gap-3 pt-2">
             <button
               type="button"
-              onClick={() => navigate('/balcony-gardens')}
+              onClick={() => navigate('/gardens')}
               className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-forest text-soft-white text-sm font-semibold cursor-pointer hover:bg-forest/90"
             >
-              <span>Explore Balcony Services</span>
+              <span>Explore Garden Services</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </button>
             <button
@@ -132,7 +132,7 @@ export function ContactPage() {
             </h1>
             <p className="text-sm sm:text-base text-charcoal/75 mt-3 leading-relaxed">
               Questions about choosing the right plant for a shaded living room, custom planter
-              pairings, or scheduling a balcony setup? Reach out directly on WhatsApp or leave us a
+              pairings, or scheduling a garden setup? Reach out directly on WhatsApp or leave us a
               note.
             </p>
           </div>
@@ -155,7 +155,7 @@ export function ContactPage() {
             <a
               href={buildWhatsAppUrl(
                 WHATSAPP_NUMBER,
-                'Hello IDEN, I have a question about plants and balcony setups.'
+                'Hello IDEN, I have a question about plants and garden setups.'
               )}
               target="_blank"
               rel="noopener noreferrer"

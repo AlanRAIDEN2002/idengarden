@@ -152,14 +152,16 @@ export function Header() {
           </div>
 
           <a
-            href="/balcony-gardens"
+            href="/gardens"
             onClick={(e) => {
               e.preventDefault();
-              handleLink('/balcony-gardens');
+              handleLink('/gardens');
             }}
-            className={navLinkClass(pathname.startsWith('/balcony-gardens'))}
+            className={navLinkClass(
+              pathname.startsWith('/gardens') || pathname.startsWith('/balcony-gardens')
+            )}
           >
-            Balcony Gardens
+            Gardens
           </a>
 
           <a
@@ -271,7 +273,7 @@ export function Header() {
             {[
               { label: 'Home', path: '/' },
               { label: 'Shop All', path: '/shop' },
-              { label: 'Balcony Gardens', path: '/balcony-gardens' },
+              { label: 'Gardens', path: '/gardens' },
               { label: 'Plant Journal', path: '/plant-journal' },
               { label: 'About', path: '/about' },
               { label: 'Contact', path: '/contact' },

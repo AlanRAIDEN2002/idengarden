@@ -136,7 +136,7 @@ export function AdminDashboardPage({ initialTab = 'products' }: { initialTab?: A
     setActiveTab(nextTab);
     const pathMap: Record<AdminTab, string> = {
       products: '/admin/products',
-      'balcony-gardens': '/admin/balcony-gardens',
+      'balcony-gardens': '/admin/gardens',
       guides: '/admin/guides',
       orders: '/admin/orders',
     };
@@ -524,7 +524,7 @@ export function AdminDashboardPage({ initialTab = 'products' }: { initialTab?: A
               <span>One-Time Setup: Sync Your Catalog to the Cloud Database</span>
             </p>
             <p className="text-xs text-charcoal/75 max-w-2xl leading-relaxed">
-              Your existing {products.length} products, {balconyGardens.length} balcony gardens, and{' '}
+              Your existing {products.length} products, {balconyGardens.length} gardens, and{' '}
               {guides.length} guides (including any edits currently saved in this browser) are ready
               to be saved permanently so updates persist across all devices and visitors.
             </p>
@@ -549,10 +549,10 @@ export function AdminDashboardPage({ initialTab = 'products' }: { initialTab?: A
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
         {[
           { label: 'Catalogue Items', value: products.length },
-          { label: 'Balcony Gardens', value: balconyGardens.length },
+          { label: 'Gardens', value: balconyGardens.length },
           { label: 'Plant Journal Guides', value: guides.length },
           { label: 'WhatsApp Orders', value: orders.length },
-          { label: 'Balcony Inquiries', value: inquiries.length },
+          { label: 'Garden Inquiries', value: inquiries.length },
         ].map((stat) => (
           <div
             key={stat.label}
@@ -599,7 +599,7 @@ export function AdminDashboardPage({ initialTab = 'products' }: { initialTab?: A
           }`}
         >
           <Trees className="w-4 h-4" aria-hidden="true" />
-          <span>Balcony Garden Management ({balconyGardens.length})</span>
+          <span>Garden Management ({balconyGardens.length})</span>
         </button>
 
         <button
@@ -707,7 +707,7 @@ export function AdminDashboardPage({ initialTab = 'products' }: { initialTab?: A
                   className="w-full px-3 py-2 rounded-xl bg-ivory border border-charcoal/15 text-xs font-medium text-charcoal"
                 >
                   <option value="plants">Plants</option>
-                  <option value="balcony-collections">Balcony Collections</option>
+                  <option value="balcony-collections">Gardens</option>
                   <option value="pots-and-planters">Pots & Planters</option>
                   <option value="plant-care">Plant Care</option>
                 </select>
@@ -1481,12 +1481,12 @@ export function AdminDashboardPage({ initialTab = 'products' }: { initialTab?: A
           <div className="bg-soft-white rounded-3xl border border-charcoal/8 overflow-hidden">
             <div className="px-6 py-4 border-b border-charcoal/8">
               <h2 className="font-serif text-2xl font-semibold text-charcoal">
-                Balcony Inquiries ({inquiries.length})
+                Garden Inquiries ({inquiries.length})
               </h2>
             </div>
             {inquiries.length === 0 ? (
               <p className="p-8 text-sm text-charcoal/65 text-center">
-                No balcony consultation requests yet. Submissions from Balcony Gardens or Contact
+                No garden consultation requests yet. Submissions from Gardens or Contact
                 appear here.
               </p>
             ) : (

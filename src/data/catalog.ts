@@ -31,7 +31,7 @@ export const HERO_COLLECTION_SLIDES: HeroFeaturedSlide[] = [
     title: 'Signature Balcony',
     subtitle: 'Designed for modern urban homes',
     image: IMAGES.balconyEscape,
-    targetPath: '/balcony-gardens',
+    targetPath: '/gardens',
   },
   {
     id: 'slide-indoor',
@@ -54,12 +54,12 @@ export const HERO_COLLECTION_SLIDES: HeroFeaturedSlide[] = [
 export const FEATURED_BALCONY_SLIDES: FeaturedBalconySlide[] = [
   {
     id: 'balcony-escape',
-    eyebrow: 'Featured Balcony Collection',
+    eyebrow: 'Featured Garden Collection',
     heading: 'Your Own Little Green Escape.',
     description:
-      'Transform your everyday balcony into a relaxing green space with thoughtfully selected plants and beautifully coordinated planters.',
-    ctaLabel: 'Explore Balcony Gardens',
-    targetPath: '/balcony-gardens',
+      'Transform everyday spaces into relaxing green retreats with thoughtfully selected plants and beautifully coordinated planters.',
+    ctaLabel: 'Explore Gardens',
+    targetPath: '/gardens',
     image: IMAGES.balconyEscape,
     imagePosition: 'center center',
   },

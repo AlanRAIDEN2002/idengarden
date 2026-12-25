@@ -195,7 +195,7 @@ export function BalconyGardenAdminSection() {
 
   // Core metadata
   const [name, setName] = useState('');
-  const [categoryLabel, setCategoryLabel] = useState('Curated Balcony Garden');
+  const [categoryLabel, setCategoryLabel] = useState('Curated Garden');
   const [shortDescription, setShortDescription] = useState('');
   const [startingPrice, setStartingPrice] = useState('16500');
   const [balconySize, setBalconySize] = useState('Small to Medium (30–60 sq ft)');
@@ -290,7 +290,7 @@ export function BalconyGardenAdminSection() {
   const resetForm = () => {
     setEditingId(null);
     setName('');
-    setCategoryLabel('Curated Balcony Garden');
+    setCategoryLabel('Curated Garden');
     setShortDescription('');
     setStartingPrice('16500');
     setBalconySize('Small to Medium (30–60 sq ft)');
@@ -349,7 +349,7 @@ export function BalconyGardenAdminSection() {
     if (
       isDirty &&
       editingId !== garden.id &&
-      !window.confirm('Discard unsaved balcony garden edits and open another garden?')
+      !window.confirm('Discard unsaved garden edits and open another garden?')
     ) {
       return;
     }
@@ -414,7 +414,7 @@ export function BalconyGardenAdminSection() {
       setStatusMessage(
         editingId
           ? 'New main garden photo ready. Click “Save & Publish” to update this garden.'
-          : 'Main garden photo uploaded. Fill in the garden details and click “Publish Balcony Garden”.'
+          : 'Main garden photo uploaded. Fill in the garden details and click “Publish Garden”.'
       );
     } catch (err) {
       setFormError(
@@ -532,7 +532,7 @@ export function BalconyGardenAdminSection() {
       id: existing ? existing.id : `bg-${Date.now()}`,
       slug: finalSlug,
       name: name.trim(),
-      categoryLabel: categoryLabel.trim() || 'Curated Balcony Garden',
+      categoryLabel: categoryLabel.trim() || 'Curated Garden',
       shortDescription: shortDescription.trim(),
       startingPrice: Math.round(numericPrice),
       balconySize: balconySize.trim() || 'Small to Medium (30–60 sq ft)',
@@ -608,7 +608,7 @@ export function BalconyGardenAdminSection() {
     setIsSaving(false);
 
     if (!result.ok) {
-      setFormError(result.error ?? 'Could not save this balcony garden to the cloud database.');
+      setFormError(result.error ?? 'Could not save this garden to the cloud database.');
       formTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       return;
     }
@@ -622,12 +622,12 @@ export function BalconyGardenAdminSection() {
     });
     setStatusMessage(
       targetStatus === 'Published'
-        ? `Published “${nextGarden.name}” permanently to Balcony Gardens.`
+        ? `Published “${nextGarden.name}” permanently to Gardens.`
         : `Saved “${nextGarden.name}” as ${targetStatus} in the database.`
     );
 
     if (openPreviewAfter) {
-      navigate(`/balcony-gardens/${nextGarden.slug}?preview=1`);
+      navigate(`/gardens/${nextGarden.slug}?preview=1`);
       return;
     }
 
@@ -638,7 +638,7 @@ export function BalconyGardenAdminSection() {
     const nextStatus = garden.status === 'Published' ? 'Archived' : 'Published';
     const res = await setBalconyGardenStatus(garden.id, nextStatus);
     if (!res.ok) {
-      setFormError(res.error ?? 'Could not update balcony garden status.');
+      setFormError(res.error ?? 'Could not update garden status.');
     }
   };
 
@@ -646,7 +646,7 @@ export function BalconyGardenAdminSection() {
     if (!window.confirm(`Delete “${garden.name}” permanently from the database?`)) return;
     const res = await deleteBalconyGarden(garden.id);
     if (!res.ok) {
-      setFormError(res.error ?? 'Could not delete balcony garden.');
+      setFormError(res.error ?? 'Could not delete garden.');
     }
   };
 
@@ -675,12 +675,12 @@ export function BalconyGardenAdminSection() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="font-serif text-2xl font-semibold text-charcoal">
-              {editingId ? `Edit: ${name || 'Balcony Garden'}` : 'Add New Balcony Garden'}
+              {editingId ? `Edit: ${name || 'Garden'}` : 'Add New Garden'}
             </h2>
             <p className="text-xs text-charcoal/60 mt-0.5">
               {editingId
                 ? 'Update photos, plants, or pricing below, then click Save & Publish.'
-                : 'Create a new balcony garden, or click Edit (pencil) on any garden on the right to update it.'}
+                : 'Create a new garden design, or click Edit (pencil) on any garden on the right to update it.'}
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -688,7 +688,7 @@ export function BalconyGardenAdminSection() {
               <button
                 type="button"
                 onClick={() =>
-                  navigate(`/balcony-gardens/${currentEditingGarden.slug}?preview=1`)
+                  navigate(`/gardens/${currentEditingGarden.slug}?preview=1`)
                 }
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-forest/25 text-xs font-semibold text-forest hover:bg-forest hover:text-soft-white transition-colors cursor-pointer"
               >
@@ -729,8 +729,8 @@ export function BalconyGardenAdminSection() {
                 onClick={() =>
                   navigate(
                     lastSavedGarden.status === 'Published'
-                      ? `/balcony-gardens/${lastSavedGarden.slug}`
-                      : `/balcony-gardens/${lastSavedGarden.slug}?preview=1`
+                      ? `/gardens/${lastSavedGarden.slug}`
+                      : `/gardens/${lastSavedGarden.slug}?preview=1`
                   )
                 }
                 className="text-xs font-semibold underline hover:text-terracotta cursor-pointer"
@@ -768,7 +768,7 @@ export function BalconyGardenAdminSection() {
               required
               value={shortDescription}
               onChange={(e) => setShortDescription(e.target.value)}
-              placeholder="1–2 inviting lines shown on the Balcony Gardens card and hero."
+              placeholder="1–2 inviting lines shown on the Gardens card and hero."
               className="w-full px-3.5 py-2 rounded-xl bg-ivory border border-charcoal/15 text-sm text-charcoal focus:outline-none focus:border-forest"
             />
           </div>
@@ -921,7 +921,7 @@ export function BalconyGardenAdminSection() {
           {!editingId && (
             <p className="text-[11px] text-charcoal/65 bg-ivory/80 border border-charcoal/8 rounded-xl px-3 py-2">
               To change the photo of an existing garden (like Minimalist or Tropical Balcony),
-              click its <strong>Edit (pencil)</strong> icon in the Balcony Gardens list on the right first.
+              click its <strong>Edit (pencil)</strong> icon in the Gardens list on the right first.
             </p>
           )}
 
@@ -1400,7 +1400,7 @@ export function BalconyGardenAdminSection() {
 
         <details className="pt-4 border-t border-charcoal/8">
           <summary className="text-xs font-semibold uppercase tracking-[0.12em] text-forest cursor-pointer select-none">
-            Related Balcony Gardens ({relatedSlugs.length} selected)
+            Related Gardens ({relatedSlugs.length} selected)
           </summary>
           <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
             {balconyGardens
@@ -1453,7 +1453,7 @@ export function BalconyGardenAdminSection() {
                   ? 'Saving to Database…'
                   : editingId
                     ? 'Save & Publish'
-                    : 'Publish Balcony Garden'}
+                    : 'Publish Garden'}
             </span>
           </button>
           <button
@@ -1480,7 +1480,7 @@ export function BalconyGardenAdminSection() {
       <div className="lg:col-span-6 lg:sticky lg:top-24 bg-soft-white rounded-3xl border border-charcoal/8 overflow-hidden">
         <div className="px-6 py-4 border-b border-charcoal/8 flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-serif text-2xl font-semibold text-charcoal">
-            Balcony Gardens ({filteredGardens.length})
+            Gardens ({filteredGardens.length})
           </h2>
           <div className="flex items-center gap-1.5">
             {(['All', 'Published', 'Draft', 'Archived'] as const).map((status) => (
@@ -1503,7 +1503,7 @@ export function BalconyGardenAdminSection() {
         <div className="divide-y divide-charcoal/8 max-h-[820px] overflow-y-auto">
           {filteredGardens.length === 0 ? (
             <p className="p-8 text-sm text-charcoal/60 text-center">
-              No balcony gardens match the “{statusFilter}” filter.
+              No gardens match the “{statusFilter}” filter.
             </p>
           ) : (
             filteredGardens.map((garden) => {
@@ -1549,7 +1549,7 @@ export function BalconyGardenAdminSection() {
                   <div className="flex items-center gap-1 shrink-0">
                     <button
                       type="button"
-                      onClick={() => navigate(`/balcony-gardens/${garden.slug}?preview=1`)}
+                      onClick={() => navigate(`/gardens/${garden.slug}?preview=1`)}
                       aria-label={`Preview ${garden.name}`}
                       title="Preview garden page"
                       className="w-8 h-8 rounded-full bg-ivory hover:bg-forest/10 hover:text-forest flex items-center justify-center text-charcoal/75 cursor-pointer"

@@ -31,10 +31,10 @@ const CATEGORY_CARDS = [
     path: '/shop?category=plants&sub=Indoor+Plants',
   },
   {
-    title: 'Balcony Gardens',
-    subtitle: 'Complete apartment green retreats',
+    title: 'Gardens',
+    subtitle: 'Curated green retreats for any space',
     image: IMAGES.balconyEscape,
-    path: '/balcony-gardens',
+    path: '/gardens',
   },
   {
     title: 'Pots and Planters',
@@ -88,12 +88,12 @@ export function HomePage() {
               </h1>
 
               <p className="text-base sm:text-lg font-medium text-forest leading-snug mb-3">
-                Beautiful plants. Thoughtfully designed balconies. A greener everyday life.
+                Beautiful plants. Thoughtfully designed gardens. A greener everyday life.
               </p>
 
               <p className="text-sm sm:text-[15px] text-charcoal/75 leading-relaxed mb-8 max-w-md">
-                Discover carefully selected plants and ready-made balcony gardens designed to bring
-                beauty, calm and nature into your home, without complicated gardening.
+                Discover carefully selected plants and curated gardens designed to bring beauty,
+                calm and nature into your home, without complicated gardening.
               </p>
 
               <div className="flex flex-wrap items-center gap-3.5">
@@ -108,10 +108,10 @@ export function HomePage() {
 
                 <button
                   type="button"
-                  onClick={() => navigate('/balcony-gardens')}
+                  onClick={() => navigate('/gardens')}
                   className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full border border-charcoal/20 text-charcoal text-sm font-semibold hover:border-forest hover:text-forest transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest"
                 >
-                  <span>Discover Balcony Gardens</span>
+                  <span>Discover Gardens</span>
                 </button>
               </div>
             </motion.div>
@@ -287,8 +287,8 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* SECTION 3: FEATURED BALCONY COLLECTION BANNER (Cozy Autumn counterpart) */}
-      <section className="max-w-[1320px] mx-auto px-5 sm:px-8" aria-label="Featured Balcony Collection">
+      {/* SECTION 3: FEATURED GARDEN COLLECTION BANNER */}
+      <section className="max-w-[1320px] mx-auto px-5 sm:px-8" aria-label="Featured Garden Collection">
         <div className="relative rounded-[28px] overflow-hidden min-h-[430px] sm:min-h-[490px] flex items-end sm:items-center bg-charcoal">
           <BotanicalImage
             src={activeBalconySlide.image}
@@ -328,7 +328,7 @@ export function HomePage() {
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  aria-label="Previous balcony collection"
+                  aria-label="Previous garden collection"
                   onClick={() =>
                     setBalconySlideIdx(
                       (i) => (i - 1 + FEATURED_BALCONY_SLIDES.length) % FEATURED_BALCONY_SLIDES.length
@@ -340,7 +340,7 @@ export function HomePage() {
                 </button>
                 <button
                   type="button"
-                  aria-label="Next balcony collection"
+                  aria-label="Next garden collection"
                   onClick={() =>
                     setBalconySlideIdx((i) => (i + 1) % FEATURED_BALCONY_SLIDES.length)
                   }
@@ -440,10 +440,10 @@ export function HomePage() {
               <div>
                 <button
                   type="button"
-                  onClick={() => navigate('/balcony-gardens')}
+                  onClick={() => navigate('/gardens')}
                   className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-forest text-soft-white text-sm font-semibold hover:bg-forest/90 transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
-                  <span>Explore Our Balcony Services</span>
+                  <span>Explore Our Garden Services</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>

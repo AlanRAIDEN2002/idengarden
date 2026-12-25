@@ -513,7 +513,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       } catch (error) {
         const message = formatReadableDbError(
           error,
-          'Could not save this balcony garden to the cloud database.'
+          'Could not save this garden to the cloud database.'
         );
         return { ok: false, error: message };
       }
@@ -528,10 +528,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       try {
         await deleteBalconyGardenFromDb(gardenId);
         setBalconyGardens((prev) => prev.filter((g) => g.id !== gardenId));
-        showToast('Deleted balcony garden from database');
+        showToast('Deleted garden from database');
         return { ok: true };
       } catch (error) {
-        const message = formatReadableDbError(error, 'Could not delete this balcony garden.');
+        const message = formatReadableDbError(error, 'Could not delete this garden.');
         showToast(message);
         return { ok: false, error: message };
       }

@@ -57,17 +57,17 @@ export function BalconyGardenDetailPage({ slug }: BalconyGardenDetailPageProps) 
     return (
       <div className="max-w-[1320px] mx-auto px-5 sm:px-8 py-20 text-center">
         <h1 className="font-serif text-4xl font-semibold text-charcoal mb-3">
-          Balcony garden not found
+          Garden not found
         </h1>
         <p className="text-sm text-charcoal/70 mb-6">
-          This balcony garden setup may be a draft or has been archived from our active collection.
+          This garden setup may be a draft or has been archived from our active collection.
         </p>
         <button
           type="button"
-          onClick={() => navigate('/balcony-gardens')}
+          onClick={() => navigate('/gardens')}
           className="px-6 py-3 rounded-full bg-forest text-soft-white text-sm font-semibold cursor-pointer"
         >
-          Explore Balcony Gardens
+          Explore Gardens
         </button>
       </div>
     );
@@ -234,11 +234,11 @@ export function BalconyGardenDetailPage({ slug }: BalconyGardenDetailPageProps) 
             >
               <button
                 type="button"
-                onClick={() => navigate('/balcony-gardens')}
+                onClick={() => navigate('/gardens')}
                 className="inline-flex items-center gap-1.5 hover:text-forest transition-colors cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Balcony Gardens</span>
+                <span>Gardens</span>
               </button>
               <span aria-hidden="true">/</span>
               <span className="text-charcoal font-medium">{garden.name}</span>
@@ -875,10 +875,10 @@ export function BalconyGardenDetailPage({ slug }: BalconyGardenDetailPageProps) 
             </div>
             <button
               type="button"
-              onClick={() => navigate('/balcony-gardens')}
+              onClick={() => navigate('/gardens')}
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-forest hover:text-terracotta transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
-              <span>View All 10 Balcony Gardens</span>
+              <span>View All Gardens</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
@@ -890,10 +890,10 @@ export function BalconyGardenDetailPage({ slug }: BalconyGardenDetailPageProps) 
                 className="group bg-soft-white rounded-[24px] border border-charcoal/8 overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_30px_rgba(37,35,31,0.06)]"
               >
                 <a
-                  href={`/balcony-gardens/${item.slug}`}
+                  href={`/gardens/${item.slug}`}
                   onClick={(e) => {
                     e.preventDefault();
-                    navigate(`/balcony-gardens/${item.slug}`);
+                    navigate(`/gardens/${item.slug}`);
                   }}
                   className="aspect-[4/3] overflow-hidden bg-warm-beige/30 block"
                 >
@@ -914,10 +914,10 @@ export function BalconyGardenDetailPage({ slug }: BalconyGardenDetailPageProps) 
                   </div>
                   <h3 className="font-serif text-2xl font-semibold text-charcoal mb-2">
                     <a
-                      href={`/balcony-gardens/${item.slug}`}
+                      href={`/gardens/${item.slug}`}
                       onClick={(e) => {
                         e.preventDefault();
-                        navigate(`/balcony-gardens/${item.slug}`);
+                        navigate(`/gardens/${item.slug}`);
                       }}
                       className="hover:text-forest transition-colors"
                     >
@@ -933,7 +933,7 @@ export function BalconyGardenDetailPage({ slug }: BalconyGardenDetailPageProps) 
                     </span>
                     <button
                       type="button"
-                      onClick={() => navigate(`/balcony-gardens/${item.slug}`)}
+                      onClick={() => navigate(`/gardens/${item.slug}`)}
                       className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-forest text-soft-white text-xs font-semibold hover:bg-forest/90 transition-colors cursor-pointer"
                     >
                       <span>View Garden</span>
