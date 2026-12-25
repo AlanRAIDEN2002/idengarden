@@ -142,7 +142,7 @@ export function ContactPage() {
               <MapPin className="w-4 h-4 text-forest shrink-0 mt-1" aria-hidden="true" />
               <div>
                 <p className="font-semibold text-charcoal">Studio & Delivery Coverage</p>
-                <p className="text-charcoal/70">Indiranagar & across Bengaluru, Karnataka</p>
+                <p className="text-charcoal/70">IDEN Studio, Wayanad, Kerala · Available across India</p>
               </div>
             </div>
             <div className="flex items-start gap-3">
